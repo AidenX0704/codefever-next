@@ -1,7 +1,7 @@
-import { format, formatRelative } from 'date-fns'
+import { format, formatDistanceToNowStrict, formatRelative } from 'date-fns'
 import { enUS, zhCN } from 'date-fns/locale'
 
-import { useI18n } from '@/i18n'
+import { useI18n, useT } from '@/i18n'
 
 /**
  * 时间显示。
@@ -25,6 +25,11 @@ export interface FormattedTimeProps {
   absolute?: boolean
   /** 改为显示相对时间作为**辅助文案**，精确值放进 title。 */
   relative?: boolean
+  /**
+   * 仅在指定小时数内显示相对时间（例如 24 小时内显示「3 小时前」，悬停 `title` 查看精确秒），
+   * 超过该阈值自动回落为精确时间 `yyyy-MM-dd HH:mm:ss`。
+   */
+  relativeWithinHours?: number
 }
 
 const YEAR_1971_SECONDS = 31536e6
@@ -43,8 +48,9 @@ function to24Hour(text: string): string {
 /** 统一占位符：无效时间显示 `—`，不出现 `Invalid Date`。 */
 const PLACEHOLDER = '—'
 
-export function FormattedTime({ timestamp, relative }: FormattedTimeProps) {
+export function FormattedTime({ timestamp, relative, relativeWithinHours }: FormattedTimeProps) {
   const { lang } = useI18n()
+  const t = useT()
   const locale = lang === 'zh-cn' ? zhCN : enUS
 
   const ms = timestamp * (timestamp < YEAR_1971_SECONDS ? 1000 : 1)
@@ -52,14 +58,25 @@ export function FormattedTime({ timestamp, relative }: FormattedTimeProps) {
 
   const absoluteText = valid ? format(ms, 'yyyy-MM-dd HH:mm:ss', { locale }) : PLACEHOLDER
   let text = absoluteText
+  let isRelative = false
 
-  if (relative && valid) {
+  if (valid && relativeWithinHours !== undefined && relativeWithinHours > 0) {
+    const diffMs = Date.now() - ms
+    if (diffMs >= 0 && diffMs < relativeWithinHours * 3600 * 1000) {
+      isRelative = true
+      text =
+        diffMs < 60 * 1000
+          ? t('time.justNow')
+          : formatDistanceToNowStrict(ms, { addSuffix: true, locale })
+    }
+  } else if (relative && valid) {
+    isRelative = true
     const relativeText = formatRelative(ms, Date.now(), { locale })
     text = lang === 'zh-cn' ? relativeText : to24Hour(relativeText)
   }
 
   return (
-    <time dateTime={valid ? new Date(ms).toISOString() : undefined} title={relative ? absoluteText : undefined}>
+    <time dateTime={valid ? new Date(ms).toISOString() : undefined} title={isRelative ? absoluteText : undefined}>
       {text}
     </time>
   )

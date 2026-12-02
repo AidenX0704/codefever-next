@@ -9,10 +9,10 @@ import { PermissionCode, Role, hasPermission } from '@/config/uac'
 import { Dropdown, type MenuItemSpec } from '@/components/unit/Dropdown'
 import { FormattedTime } from '@/components/unit/FormattedTime'
 import { Icon } from '@/components/unit/Icon'
-import { Marker } from '@/components/unit/Marker'
 import { useToast } from '@/components/unit/Toast'
 import { useAppData } from '@/features/app-data/AppDataProvider'
-import { cloneUrls } from '@/helpers/cloneUrl'
+import { cloneUrls, setPreferredCloneProtocol, type CloneProtocol } from '@/helpers/cloneUrl'
+import { cn } from '@/helpers/cn'
 import { activateOnKey } from '@/helpers/keyboard'
 import { useT } from '@/i18n'
 
@@ -60,8 +60,9 @@ export function RepositoryCard({ repository, onStarChange }: RepositoryCardProps
     }
   }
 
-  const copyCloneUrl = async (url: string, event?: React.MouseEvent) => {
+  const copyCloneUrl = async (protocol: CloneProtocol, url: string, event?: React.MouseEvent) => {
     event?.stopPropagation()
+    setPreferredCloneProtocol(protocol)
     try {
       await navigator.clipboard.writeText(url)
       toast.success(t('repo.copiedUrl'))
@@ -70,6 +71,7 @@ export function RepositoryCard({ repository, onStarChange }: RepositoryCardProps
     }
   }
 
+  const openMrs = repository.mergeRequestCount.open
   const canEditInfo =
     hasPermission(repository.role, PermissionCode.REPO_CHANGE_INFO) ||
     hasPermission(repository.role, PermissionCode.REPO_CHANGE_MEMBER)
@@ -80,7 +82,7 @@ export function RepositoryCard({ repository, onStarChange }: RepositoryCardProps
       key: 'copy-https',
       label: t('repo.copyHttps'),
       icon: <Icon icon={copyIcon} size={15} />,
-      onClick: () => void copyCloneUrl(urls.https),
+      onClick: () => void copyCloneUrl('https', urls.https),
     },
     ...(urls.ssh
       ? [
@@ -88,7 +90,7 @@ export function RepositoryCard({ repository, onStarChange }: RepositoryCardProps
             key: 'copy-ssh',
             label: t('repo.copySsh'),
             icon: <Icon icon={copyIcon} size={15} />,
-            onClick: () => void copyCloneUrl(urls.ssh),
+            onClick: () => void copyCloneUrl('ssh', urls.ssh),
             dividerAfter: true,
           } as MenuItemSpec,
         ]
@@ -183,7 +185,7 @@ export function RepositoryCard({ repository, onStarChange }: RepositoryCardProps
 
       <div className="repo-card__tags">
         {repository.defaultBranch ? (
-          <span className="repo-row__chip repo-row__chip--mono">
+          <span className="repo-row__meta repo-row__meta--mono" title={t('repo.defaultBranch')}>
             <Icon icon={psBranch} size={12} />
             {repository.defaultBranch}
           </span>
@@ -191,38 +193,62 @@ export function RepositoryCard({ repository, onStarChange }: RepositoryCardProps
           <span className="repo-row__chip">{t('repo.emptyBranch')}</span>
         )}
         {repository.forkFrom ? (
-          <span className="repo-row__chip">
+          <span className="repo-row__meta" title={t('repo.forkBadge')}>
             <Icon icon={forkIcon} size={12} />
             {t('repo.forkBadge')}
           </span>
         ) : null}
-        <Marker
-          variant={repository.role === Role.OWNER ? 'containedInfo' : 'info'}
-          text={t(`label.roleID_${repository.role}`)}
-        />
+        <span
+          className={cn(
+            'repo-role-badge',
+            repository.role === Role.OWNER && 'repo-role-badge--owner',
+            'repo-card__role',
+          )}
+        >
+          {t(`label.roleID_${repository.role}`)}
+        </span>
       </div>
 
       <div className="repo-card__foot">
         <div className="repo-card__metrics">
-          <span className="repo-row__count" title={t('star.star')}>
-            <Icon icon={starIcon} size={13} weight={starred ? 'fill' : 'regular'} />
-            {starCount}
-          </span>
-          <span className="repo-row__count" title={t('label.fork')}>
-            <Icon icon={forkIcon} size={13} />
-            {repository.forkCount}
-          </span>
-          <span className="repo-row__count" title={t('label.mergeRequest_pl')}>
-            <Icon icon={plMerge} size={13} />
-            {repository.mergeRequestCount.open}
-          </span>
+          {openMrs > 0 ? (
+            <button
+              type="button"
+              className="repo-row__mr-btn"
+              title={t('repo.openMrsCount', { n: openMrs })}
+              aria-label={t('repo.openMrsCount', { n: openMrs })}
+              onClick={(event) => {
+                event.stopPropagation()
+                navigate(`/${group.name}/${repository.name}/mergerequests`)
+              }}
+            >
+              <Icon icon={plMerge} size={13} />
+              <span>{openMrs}</span>
+            </button>
+          ) : (
+            <span className="repo-row__count repo-row__count--zero" title={t('label.mergeRequest_pl')}>
+              <Icon icon={plMerge} size={13} />
+              <span>—</span>
+            </span>
+          )}
           <span className="repo-row__count" title={t('label.memberCount')}>
             <Icon icon={plMember} size={13} />
-            {activeMembers}
+            <span>{activeMembers}</span>
+          </span>
+          <span
+            className={cn('repo-row__count', repository.forkCount === 0 && 'repo-row__count--zero')}
+            title={t('label.fork')}
+          >
+            <Icon icon={forkIcon} size={13} />
+            <span>{repository.forkCount > 0 ? repository.forkCount : '—'}</span>
+          </span>
+          <span className="repo-row__count" title={t('star.star')}>
+            <Icon icon={starIcon} size={13} weight={starred ? 'fill' : 'regular'} />
+            <span>{starCount}</span>
           </span>
         </div>
         <span className="repo-card__time">
-          <FormattedTime timestamp={repository.updated} />
+          <FormattedTime timestamp={repository.updated} relativeWithinHours={24} />
         </span>
       </div>
     </div>

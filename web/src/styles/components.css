@@ -514,6 +514,18 @@ textarea.cf-field__input {
   white-space: nowrap;
 }
 
+.cf-select__count {
+  flex: 0 0 auto;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-well);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+
 .cf-select__caret {
   display: inline-flex;
   flex: 0 0 auto;
@@ -644,6 +656,17 @@ textarea.cf-field__input {
   font-weight: var(--fw-regular);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.cf-select-menu__count {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-select-menu__option--selected .cf-select-menu__count {
+  color: var(--brand-text);
 }
 
 .cf-select-menu__check {

@@ -1,4 +1,4 @@
-import { useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
+import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react'
 
 import { Icon } from '@/components/unit/Icon'
 import { eyeIcon, eyeSlashIcon } from '@/config/icons'
@@ -99,7 +99,9 @@ export function FieldShell({
 
 export interface TextFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>,
-    Omit<FieldShellProps, 'children' | 'disabled'> {}
+    Omit<FieldShellProps, 'children' | 'disabled'> {
+  inputRef?: Ref<HTMLInputElement>
+}
 
 /** 单行输入框。 */
 export function TextField({
@@ -114,6 +116,7 @@ export function TextField({
   containerClassName,
   className,
   id,
+  inputRef,
   ...rest
 }: TextFieldProps) {
   return (
@@ -131,6 +134,7 @@ export function TextField({
     >
       {(aria) => (
         <input
+          ref={inputRef}
           className={cn('cf-field__input', className)}
           {...aria}
           id={id ?? aria.id}

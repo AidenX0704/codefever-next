@@ -23,13 +23,83 @@
   min-width: 0;
 }
 
+.cf-filter-bar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
 .cf-filter-bar__search {
   width: calc(var(--sp-4) * 32);
   max-width: 100%;
 }
 
+/* 左起铺满模式：无页签时搜索框自然居左伸展，筛选与视图控件贴右对齐 */
+.cf-filter-bar--start {
+  padding: 0;
+}
+
+.cf-filter-bar--start .cf-filter-bar__tools {
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.cf-filter-bar--start .cf-filter-bar__search {
+  flex: 1 1 calc(var(--sp-4) * 26);
+  width: auto;
+  max-width: calc(var(--sp-4) * 44);
+}
+
+.cf-filter-bar--start .cf-filter-bar__controls {
+  flex: 0 1 auto;
+  margin-left: auto;
+}
+
 .cf-filter-bar__select {
   width: calc(var(--sp-4) * 20);
+}
+
+.cf-filter-bar__kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--sp-4) * 2.5);
+  height: calc(var(--sp-4) * 2.5);
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-sheet-2);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  line-height: 1;
+}
+
+.cf-filter-bar__sort-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctl-h);
+  height: var(--ctl-h);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-sheet);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.cf-filter-bar__sort-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .cf-filter-bar__clear {
@@ -61,6 +131,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
+  height: var(--ctl-h);
   padding: var(--sp-1);
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
@@ -71,8 +142,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(var(--sp-4) * 3.5);
-  height: calc(var(--sp-4) * 3.5);
+  width: calc(var(--sp-4) * 3.75);
+  height: calc(var(--sp-4) * 3.75);
   border: 0;
   border-radius: var(--r-sm);
   background: transparent;
@@ -90,13 +161,18 @@
 }
 
 @media (max-width: 767px) {
-  .cf-filter-bar__tools {
+  .cf-filter-bar__tools,
+  .cf-filter-bar__controls {
     justify-content: flex-start;
     width: 100%;
+    margin-left: 0;
   }
 
   .cf-filter-bar__search,
+  .cf-filter-bar--start .cf-filter-bar__search,
   .cf-filter-bar__select {
+    flex: 1 1 100%;
     width: 100%;
+    max-width: none;
   }
 }

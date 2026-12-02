@@ -11,7 +11,7 @@ import { ListSkeleton } from '@/components/unit/Skeleton'
 import { Pagination } from '@/components/unit/Table'
 import { RepositoryCard } from '@/components/view/unit/RepositoryCard'
 import { RepositoryRow } from '@/components/view/unit/RepositoryRow'
-import { gridViewIcon, groupIcon, listViewIcon, plusIcon } from '@/config/icons'
+import { gridViewIcon, listViewIcon, plusIcon } from '@/config/icons'
 import { PermissionCode, hasPermission } from '@/config/uac'
 import { useAppData } from '@/features/app-data/AppDataProvider'
 import { useDebouncedValue } from '@/helpers/useDebouncedValue'
@@ -55,11 +55,11 @@ function parsePage(raw: string | null): number {
 /**
  * 仓库工作台（`/repositories` 与组内 `/groups/{组名}/repositories`）。
  *
- * 全新设计：
- *   - 全局页采用「标题 + 副标题 + 快捷入口」页头与 4 格可切换统计卡（Scope Stat Deck），
- *     将概览读数与范围切换融为一体；
- *   - 无底边框悬浮工具条（关键字搜索 + 定制 Select 组过滤/排序 + 列表/卡片双视图）；
- *   - 组内页自动融入仓库组双栏工作台的右侧主舞台，零重复大标题。
+ * 布局结构：
+ *   - 全局页采用精简页头（标题 + 总数 + 唯一主按钮「新建仓库」）；
+ *   - 筛选工具条直接融进 `.list-sheet` 顶部 `.list-sheet__head`，单行承载搜索（`/` 聚焦）、
+ *     范围下拉（含各范围实时计数）、仓库组过滤、排序与图标方向切换及列表/卡片视图切换；
+ *   - 组内页自动融入仓库组双栏工作台的右侧主舞台，零重复页头。
  */
 export default function RepositoryList() {
   const t = useT()
@@ -214,20 +214,29 @@ export default function RepositoryList() {
     </Button>
   )
 
-  const scopeCards: Array<{ key: TabKey; label: string; count: number }> = [
-    { key: 'all', label: currentGroup ? t('label.repository_pl') : t('label.all'), count: counts.all },
-    { key: 'created', label: t('label.ICreated'), count: counts.created },
-    { key: 'joined', label: t('label.IJoined'), count: counts.joined },
-    { key: 'starred', label: t('repo.tabStarred'), count: counts.starred },
+  const scopeOptions = [
+    { value: 'all', label: currentGroup ? t('label.repository_pl') : t('label.all'), count: counts.all },
+    { value: 'created', label: t('label.ICreated'), count: counts.created },
+    { value: 'joined', label: t('label.IJoined'), count: counts.joined },
+    { value: 'starred', label: t('repo.tabStarred'), count: counts.starred },
   ]
 
   const filterSelects: FilterBarSelect[] = [
+    {
+      key: 'scope',
+      value: tab,
+      ariaLabel: t('repo.scopeLabel'),
+      className: 'repo-filter__scope',
+      options: scopeOptions,
+      onChange: (value: string) => updateParams({ tab: value }),
+    },
     ...(!currentGroup && groups.length > 0
       ? [
           {
             key: 'group',
             value: selectedGroupKey,
             ariaLabel: t('label.group'),
+            className: 'repo-filter__group',
             options: [
               { value: '', label: t('repo.allGroups') },
               ...groups.map((g) => ({ value: g.id, label: g.displayName, description: `/${g.name}` })),
@@ -240,6 +249,7 @@ export default function RepositoryList() {
       key: 'sort',
       value: sortBy,
       ariaLabel: t('repo.sortUpdated'),
+      className: 'repo-filter__sort',
       options: [
         { value: 'updated', label: t('repo.sortUpdated') },
         { value: 'created', label: t('repo.sortCreated') },
@@ -277,72 +287,70 @@ export default function RepositoryList() {
   return (
     <div className={currentGroup ? 'stage-stack' : 'page'} ref={listTopRef}>
       {!currentGroup ? (
-        <div className="workspace-head">
-          <div className="workspace-head__text">
+        <div className="page-head">
+          <div className="page-head__text">
             <h1 className="page__title">{t('label.repository')}</h1>
-            <p className="page__subtitle">{t('repo.workspaceSubtitle')}</p>
+            <span className="page-head__count">{t('repo.countLabel', { n: counts.all })}</span>
           </div>
-          <div className="workspace-head__actions">
-            <Button
-              variant="outlined"
-              startIcon={<Icon icon={groupIcon} size={15} />}
-              onClick={() => navigate('/groups')}
-            >
-              {t('repo.manageGroups')}
-            </Button>
-            {newRepositoryButton()}
-          </div>
+          {newRepositoryButton()}
         </div>
       ) : null}
 
       {error ? <div className="auth-message">{error}</div> : null}
 
-      {/* 四格范围统计切换卡：读数与范围筛选一体，替代传统厚重 Tab 栏 */}
-      <div className="scope-deck" role="tablist" aria-label={t('label.repository')}>
-        {scopeCards.map((item) => {
-          const active = tab === item.key
-          return (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              className={`scope-tile${active ? ' scope-tile--active' : ''}`}
-              onClick={() => updateParams({ tab: item.key })}
-            >
-              <span className="scope-tile__label">{item.label}</span>
-              <span className="scope-tile__count">{item.count}</span>
-            </button>
-          )
-        })}
-      </div>
-
-      <FilterBar
-        searchValue={searchInput}
-        onSearchChange={setSearchInput}
-        searchPlaceholder={t('repo.searchPlaceholder')}
-        selects={filterSelects}
-        sortDesc={order === 'desc'}
-        sortLabel={t('label.order')}
-        onSortToggle={() => updateParams({ order: order === 'desc' ? 'asc' : 'desc' })}
-        extraTools={viewToggle}
-      />
-
-      {loading ? (
-        <div className="list-sheet">
-          <ListSkeleton rows={5} />
+      <div className="list-sheet">
+        <div className="list-sheet__head">
+          <FilterBar
+            alignStart
+            searchValue={searchInput}
+            onSearchChange={setSearchInput}
+            searchPlaceholder={t('repo.searchPlaceholder')}
+            searchShortcut="/"
+            selects={filterSelects}
+            sortDesc={order === 'desc'}
+            sortLabel={t('label.order')}
+            sortIconOnly
+            sortTitle={order === 'desc' ? t('repo.sortDesc') : t('repo.sortAsc')}
+            onSortToggle={() => updateParams({ order: order === 'desc' ? 'asc' : 'desc' })}
+            extraTools={viewToggle}
+          />
         </div>
-      ) : items.length > 0 ? (
-        view === 'list' ? (
-          <div className="list-sheet">
-            {items.map((repository) => (
-              <RepositoryRow
-                key={repository.id}
-                repository={repository}
-                hideGroupPrefix={Boolean(currentGroup)}
-                onStarChange={handleStarChange}
-              />
-            ))}
+
+        {hasActiveFilters && !loading && items.length > 0 ? (
+          <div className="list-sheet__filter-note">
+            <span>{t('repo.filteredCount', { n: total })}</span>
+            <button type="button" className="list-sheet__filter-clear" onClick={clearFilters}>
+              {t('repo.clearFilters')}
+            </button>
+          </div>
+        ) : null}
+
+        {loading ? (
+          <ListSkeleton rows={5} />
+        ) : items.length > 0 ? (
+          <>
+            {view === 'list' ? (
+              items.map((repository) => (
+                <RepositoryRow
+                  key={repository.id}
+                  repository={repository}
+                  hideGroupPrefix={Boolean(currentGroup)}
+                  onStarChange={handleStarChange}
+                />
+              ))
+            ) : (
+              <div className="list-sheet__grid">
+                <div className="repo-grid">
+                  {items.map((repository) => (
+                    <RepositoryCard
+                      key={repository.id}
+                      repository={repository}
+                      onStarChange={handleStarChange}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
             {total > PAGE_SIZE ? (
               <div className="list-sheet__foot">
                 <Pagination
@@ -356,35 +364,8 @@ export default function RepositoryList() {
                 />
               </div>
             ) : null}
-          </div>
-        ) : (
-          <>
-            <div className="repo-grid">
-              {items.map((repository) => (
-                <RepositoryCard
-                  key={repository.id}
-                  repository={repository}
-                  onStarChange={handleStarChange}
-                />
-              ))}
-            </div>
-            {total > PAGE_SIZE ? (
-              <div className="grid-pagination">
-                <Pagination
-                  page={page}
-                  pageCount={pageCount}
-                  total={total}
-                  onChange={(nextPage) => {
-                    updateParams({ page: String(nextPage) }, false)
-                    listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  }}
-                />
-              </div>
-            ) : null}
           </>
-        )
-      ) : hasActiveFilters ? (
-        <div className="list-sheet">
+        ) : hasActiveFilters ? (
           <EmptyState
             imageName="repositories-empty.png"
             title={t('repo.noMatchTitle')}
@@ -395,17 +376,15 @@ export default function RepositoryList() {
               </Button>
             }
           />
-        </div>
-      ) : (
-        <div className="list-sheet">
+        ) : (
           <EmptyState
             imageName="repositories-empty.png"
             title={t('message._S_listEmpty', { s: t('label.repository') })}
             notice={t('message.repositoryListEmptyNotice')}
             action={canCreateInCurrentGroup ? newRepositoryButton(true) : undefined}
           />
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

@@ -45,6 +45,7 @@ import {
   Question,
   ShieldCheck,
   SignOut,
+  SortAscending,
   SortDescending,
   Sparkle,
   SquaresFour,
@@ -100,6 +101,8 @@ export {
   UploadSimple as uploadIcon,
   FolderOpen as folderOpenIcon,
   Database as databaseIcon,
+  SortAscending as sortAscIcon,
+  SortDescending as sortDescIcon,
 
   /* —— 兼容别名（旧 pl / ps 前缀） —— */
   SignOut as plExit,

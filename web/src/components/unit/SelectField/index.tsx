@@ -24,6 +24,8 @@ export interface SelectOption {
   description?: ReactNode
   /** 可选前置图标。 */
   icon?: ReactNode
+  /** 可选右侧计数（如范围统计数，下拉选项与触发器均以等宽数字展示）。 */
+  count?: number
   disabled?: boolean
 }
 
@@ -356,6 +358,9 @@ export function SelectField({
                           <span className="cf-select-menu__desc">{option.description}</span>
                         ) : null}
                       </span>
+                      {option.count !== undefined ? (
+                        <span className="cf-select-menu__count">{option.count}</span>
+                      ) : null}
                       {isSelected ? (
                         <span className="cf-select-menu__check">
                           <Icon icon={checkIcon} size={14} />
@@ -407,6 +412,9 @@ export function SelectField({
             <span className="cf-select__value">
               {selectedOption ? selectedOption.label : placeholder ?? ''}
             </span>
+            {selectedOption?.count !== undefined ? (
+              <span className="cf-select__count">{selectedOption.count}</span>
+            ) : null}
             <span className="cf-select__caret" aria-hidden="true">
               <Icon icon={caretDownIcon} size={13} />
             </span>

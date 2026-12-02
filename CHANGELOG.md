@@ -23,6 +23,7 @@
 
 ### 变更
 
+- **仓库列表页（`/repositories` 与组内仓库页）纸页一体化工具条与列表行信息架构优化**：移除独立占行的 4 格 Scope Deck，将范围切换（全部 / 我创建的 / 我参与的 / 已标星，支持选项内实时计数显示）收进 `SelectField` 下拉并连同搜索框（支持 `/` 快捷键聚焦与 `Esc` 清空）、仓库组过滤、排序选择、纯图标升降序切换及列表/卡片视图切换合并为单行工具条，直接融进 `.list-sheet` 顶部 `.list-sheet__head`；精简页头冗余副标题与重复入口，有激活筛选时增加命中数与一键清除条。重构 `RepositoryRow` 与 `RepositoryCard`：主标题行只留组名/仓库名（及空仓库提示），默认分支与派生标签去底框下沉至第二行元信息；角色徽标取消刺眼实心蓝，改为柔和底色并统一对齐至右侧独立定宽列；合并重复的星标计数与标星动作，开放 MR > 0 支持点击直达 MR 列表；`FormattedTime` 新增 `relativeWithinHours` 支持，仓库更新时间 24 小时内显示相对时间（悬停保留精确秒），超出 24 小时展示 `yyyy-MM-dd HH:mm:ss`；一键复制克隆地址记住用户上次使用的 HTTPS/SSH 协议偏好。
 - **自研定制 `SelectField` 与无底线 `FilterBar`**：`SelectField` 由浏览器原生 `<select>` 升级为 Portal 挂载的自研下拉选择组件，支持键盘导航（↑↓/Home/End/Enter/Esc/Tab）、视口自动翻转、选项 ≥ 8 时内置搜索过滤、选项图标与副标题描述；移除 `.cf-filter-bar` 底部 `border-bottom` 分割线以消除工具条视觉割裂感。
 - **Slug 命名规则支持中划线**：仓库（1–30 位）与仓库组（5–30 位）标识名放宽为 `[0-9a-zA-Z][0-9a-zA-Z_-]*`（兼容历史下划线并支持 `my-service` 短横线命名），前后端校验与 `helpers/slug.ts` 保持一致；`POST /api/repository/create` 将 Git 裸仓初始化与初始提交移出数据库事务（与 `fork` 保持同一非阻塞口径，失败自动清理磁盘目录）。
 - **`GET /api/group/list` 性能优化与字段补齐**：消除 `group/list` 循环逐组查角色/成员/用户/邮箱的 O(N×M) N+1 查询，改为批量 IN 查询并补齐 `repositoryCount`、`memberCount`（仅计有效成员）、`openMergeRequestCount`；`group/config` 的 `count` 同步补齐 `repository` 与 `openMergeRequest`；`repository/list` 补齐有效成员数 `memberCount`。

@@ -23,6 +23,28 @@ export interface CloneUrls {
   ssh: string
 }
 
+export type CloneProtocol = 'https' | 'ssh'
+
+const CLONE_PROTOCOL_STORAGE_KEY = 'cf.preferredCloneProtocol'
+
+/** 读取用户最近使用的克隆协议偏好（默认 https）。 */
+export function getPreferredCloneProtocol(): CloneProtocol {
+  try {
+    return window.localStorage.getItem(CLONE_PROTOCOL_STORAGE_KEY) === 'ssh' ? 'ssh' : 'https'
+  } catch {
+    return 'https'
+  }
+}
+
+/** 记住用户最近使用的克隆协议偏好（HTTPS / SSH）。 */
+export function setPreferredCloneProtocol(protocol: CloneProtocol): void {
+  try {
+    window.localStorage.setItem(CLONE_PROTOCOL_STORAGE_KEY, protocol)
+  } catch {
+    // 隐私模式或存储不可用时静默忽略
+  }
+}
+
 /** 路径形式（http/https/ssh://）：去重结尾斜杠后用一个 `/` 连接。 */
 function joinPath(base: string, path: string): string {
   const trimmed = base.replace(/\/+$/, '')
