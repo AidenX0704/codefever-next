@@ -6,16 +6,12 @@ import type { Tag as TagType } from '@/api/types'
 import { useConfirm } from '@/components/unit/Confirm'
 import { useToast } from '@/components/unit/Toast'
 import { RefListView, type RefListItem } from '@/components/view/unit/RefListView'
+import { Role } from '@/config/uac'
 import { useRepository } from '@/features/repository/RepositoryProvider'
 import { useT } from '@/i18n'
 
 /**
  * 标签列表（`/{组}/{仓库}/tags`）。
- *
- * `repository/tagList` 的每个标签可能带 `detail`（annotated tag 的说明）与 `commit`
- * —— 后端用指针 + omitempty 复刻 PHP 的"键可能不存在"，所以这里都要做缺省处理。
- *
- * 页面只做取数与动作注入；搜索 / 排序 / 分页由 `RefListView` 承担（AGENTS §6）。
  */
 export default function TagList() {
   const t = useT()
@@ -44,7 +40,7 @@ export default function TagList() {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : '加载失败')
+          setError(err instanceof Error ? err.message : t('base_error_message'))
         }
       })
       .finally(() => {
@@ -55,11 +51,12 @@ export default function TagList() {
     return () => {
       cancelled = true
     }
-  }, [summary])
+  }, [summary, t])
 
   useEffect(() => load(), [load])
 
   const base = `/${groupName}/${repositoryName}`
+  const canWrite = (summary?.role ?? Role.NO_PERMISSION) >= Role.DEVELOPER
 
   const items: RefListItem[] = tags.map((tag) => ({
     key: tag.id || tag.name,
@@ -97,10 +94,11 @@ export default function TagList() {
       items={items}
       loading={loading}
       error={error}
+      repositoryId={summary?.id}
       members={config?.members}
       base={base}
-      onDelete={remove}
-      onCreate={() => navigate(`${base}/tags/new`)}
+      onDelete={canWrite ? remove : undefined}
+      onCreate={canWrite ? () => navigate(`${base}/tags/new`) : undefined}
     />
   )
 }

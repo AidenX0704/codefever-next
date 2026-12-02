@@ -12,20 +12,14 @@ export interface CodeViewerProps {
   language?: string
   /** 跳转锚点行号（`#L12` 场景）；为 1 基。 */
   focusLine?: number
+  /** 点击行号回调（写入 `#L12` 永久锚点并高亮当前行）。 */
+  onSelectLine?: (lineNumber: number) => void
 }
 
 /**
- * 代码查看器。
- *
- * 视觉口径来自旧版 `components/unit/CodeViewer.js`：
- *   - 表格布局，行号列宽 32px(spacing 4)、左右内边距 8px、右对齐、字号 12px、
- *     文字色 `text-lighter`、底色 `bg-main`；
- *   - 行高 16px(spacing 2)，代码单元允许换行（`overflow-wrap: break-word`）；
- *   - 高亮用 Prism 的 `coy` 主题（第三方固定色值，集中见 `helpers/prism.ts`）。
- *
- * 与旧版差异：blame 侧栏尚未实现（依赖提交详情组件，批 3 后续批次补）。
+ * 代码查看器（DESIGN.md §6 G5：实色底、等宽字、点击行号整行高亮 `#L12`，无左侧竖条）。
  */
-export function CodeViewer({ raw, path, language, focusLine }: CodeViewerProps) {
+export function CodeViewer({ raw, path, language, focusLine, onSelectLine }: CodeViewerProps) {
   const lines = useMemo(() => highlightLines(raw, path, language), [raw, path, language])
   const plainLines = useMemo(() => raw.split('\n'), [raw])
 
@@ -33,15 +27,28 @@ export function CodeViewer({ raw, path, language, focusLine }: CodeViewerProps) 
     <table className="cf-code">
       <tbody>
         {plainLines.map((line, index) => {
-          const isFocus = focusLine !== undefined && index + 1 === focusLine
+          const lineNumber = index + 1
+          const isFocus = focusLine !== undefined && lineNumber === focusLine
           return (
-            <tr key={index} className={isFocus ? 'cf-code__row--focus' : undefined}>
+            <tr
+              key={index}
+              id={onSelectLine ? `L${lineNumber}` : undefined}
+              className={isFocus ? 'cf-code__row cf-code__row--focus' : 'cf-code__row'}
+            >
               <td className="cf-code__lineno">
-                <code>{index + 1}</code>
+                {onSelectLine ? (
+                  <button
+                    type="button"
+                    className="cf-code__lineno-btn"
+                    onClick={() => onSelectLine(lineNumber)}
+                  >
+                    {lineNumber}
+                  </button>
+                ) : (
+                  <code>{lineNumber}</code>
+                )}
               </td>
               <td className="cf-code__cell">
-                {/* Prism 的输出是自带的 HTML（token 化），这里只能走 innerHTML；
-                    内容来自用户仓库文件，Prism 会对文本做转义后再包裹 token。 */}
                 <code className="cf-code__code" dangerouslySetInnerHTML={{ __html: lines[index] ?? escapeHtml(line) }} />
               </td>
             </tr>

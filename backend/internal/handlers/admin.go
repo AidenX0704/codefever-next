@@ -33,6 +33,7 @@ import (
 	"codefever-next/backend/internal/contract"
 	"codefever-next/backend/internal/domain"
 	"codefever-next/backend/internal/httpapi"
+	"codefever-next/backend/internal/importer"
 	"codefever-next/backend/internal/repo"
 	"codefever-next/backend/internal/session"
 	"codefever-next/backend/internal/storage"
@@ -64,6 +65,8 @@ type AdminHandler struct {
 	Disk *storage.Disk
 	// Sessions 用于禁用账号/重置口令后吊销会话（可选）。
 	Sessions *session.Store
+	// Importer 承担旧版 CodeFever 数据目录的扫描、分片上传与异步导入（可选）。
+	Importer *importer.Manager
 
 	// site 是当前生效的 config.yaml 文档。
 	//
@@ -128,6 +131,12 @@ func (h *AdminHandler) Register(s *httpapi.Server) {
 		"repositoryRemoveMember": {"POST": h.repositoryRemoveMember},
 		"systemStatus":           {"GET": h.systemStatus},
 		"config":                 {"GET": h.configGet, "POST": h.configPost},
+		"importSessionCreate":    {"POST": h.importSessionCreate},
+		"importUploadChunk":      {"POST": h.importUploadChunk},
+		"importScan":             {"POST": h.importScan},
+		"importStart":            {"POST": h.importStart},
+		"importStatus":           {"GET": h.importStatus},
+		"importCancel":           {"POST": h.importCancel},
 	}
 
 	s.Register(&httpapi.Controller{

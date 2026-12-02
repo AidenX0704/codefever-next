@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { createBranch } from '@/api/repository'
@@ -14,38 +14,63 @@ import { useT } from '@/i18n'
 /**
  * 新建分支（`/{组}/{仓库}/branches/new`）。
  *
- * 端点：`repository/createBranch`（`repository` + `name` + `origin`）。
- * 起点可选分支或标签（逐字对齐旧版 `CreateBranch.js` 的"选择创建起点"）。
+ * 默认预选仓库 `defaultBranch` 为创建起点，并在创建成功后刷新仓库上下文缓存。
  */
 export default function CreateBranch() {
   const t = useT()
   const toast = useToast()
   const navigate = useNavigate()
-  const { summary, config } = useRepository()
+  const { summary, config, refresh } = useRepository()
 
   const [name, setName] = useState('')
   const [origin, setOrigin] = useState('')
+  const [nameError, setNameError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const origins = [...(config?.branches ?? []).map((branch) => branch.name), ...(config?.tags ?? []).map((tag) => tag.name)]
+  const originOptions = useMemo(() => {
+    const branchOpts = (config?.branches ?? []).map((branch) => ({
+      value: branch.name,
+      label: branch.name,
+      description: t('label.branch'),
+    }))
+    const tagOpts = (config?.tags ?? []).map((tag) => ({
+      value: tag.name,
+      label: tag.name,
+      description: t('label.tag'),
+    }))
+    return [...branchOpts, ...tagOpts]
+  }, [config?.branches, config?.tags, t])
+
+  useEffect(() => {
+    if (origin || originOptions.length === 0) {
+      return
+    }
+    const preferred = config?.repository.defaultBranch || originOptions[0].value
+    setOrigin(preferred)
+  }, [config?.repository.defaultBranch, origin, originOptions])
+
+  const base = `/${config?.group.name}/${config?.repository.name}`
 
   const submit = async () => {
     if (!summary) {
       return
     }
-    if (!name.trim()) {
-      toast.error(t('label.branchName'))
+    const trimmed = name.trim()
+    if (!trimmed) {
+      setNameError(t('message.error._S_empty', { s: t('label.branchName') }))
       return
     }
     if (!origin) {
       toast.error(t('label.createOrigin'))
       return
     }
+    setNameError(null)
     setSaving(true)
     try {
-      await createBranch(summary.id, name.trim(), origin)
+      await createBranch(summary.id, trimmed, origin)
+      refresh()
       toast.success(t('message.addSuccess'))
-      navigate(`/${config?.group.name}/${config?.repository.name}/branches`)
+      navigate(`${base}/branches`)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('base_error_message'))
     } finally {
@@ -55,16 +80,26 @@ export default function CreateBranch() {
 
   return (
     <div className="page">
-      <section className="section">
-        <div className="section__title">{t('label.newBranch')}</div>
+      <div className="repo-form-sheet">
+        <div className="repo-form-sheet__head">
+          <h2 className="section__title">{t('label.newBranch')}</h2>
+          <p className="repo-form-sheet__desc">{t('label.choseCreateOrigin')}</p>
+        </div>
         <Form onSubmit={submit}>
           <FormGrid>
-            <FormItem label={t('label.branchName')} required>
-              <TextField value={name} onChange={(event) => setName(event.target.value)} placeholder="feature/x" />
+            <FormItem label={t('label.branchName')} required error={nameError}>
+              <TextField
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value)
+                  setNameError(null)
+                }}
+                placeholder="feature/my-branch"
+              />
             </FormItem>
-            <FormItem label={t('label.createOrigin')} required help={t('label.choseCreateOrigin')}>
+            <FormItem label={t('label.createOrigin')} required>
               <SelectField
-                options={origins.map((item) => ({ value: item, label: item }))}
+                options={originOptions}
                 value={origin}
                 onChange={(event) => setOrigin(event.target.value)}
               />
@@ -72,14 +107,14 @@ export default function CreateBranch() {
           </FormGrid>
           <FormActions>
             <Button variant="contained" type="submit" loading={saving}>
-              {t('label.save')}
+              {t('label.newBranch')}
             </Button>
-            <Button variant="outlined" type="button" onClick={() => navigate(-1)}>
+            <Button variant="outlined" type="button" onClick={() => navigate(`${base}/branches`)}>
               {t('label.cancel')}
             </Button>
           </FormActions>
         </Form>
-      </section>
+      </div>
     </div>
   )
 }

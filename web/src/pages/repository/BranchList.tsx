@@ -7,18 +7,12 @@ import type { Branch } from '@/api/types'
 import { useConfirm } from '@/components/unit/Confirm'
 import { useToast } from '@/components/unit/Toast'
 import { RefListView, type RefListItem } from '@/components/view/unit/RefListView'
+import { Role } from '@/config/uac'
 import { useRepository } from '@/features/repository/RepositoryProvider'
 import { useT } from '@/i18n'
 
 /**
  * 分支列表（`/{组}/{仓库}/branches`）。
- *
- * 数据链路对齐旧 `components/view/BranchList.js` + `components/unit/RefList.js`：
- * `repository/branchList` 每个分支带上最近一次提交（commit）、`protected` 标记与
- * `isMerge`（与默认分支无差异 = 已合并）。
- *
- * 页面只做三件事：取数、映射成 `RefListItem`、注入删除/新建动作；
- * 搜索 / 排序 / 活跃页签 / 分页由 `RefListView` 承担（AGENTS §6）。
  */
 export default function BranchList() {
   const t = useT()
@@ -47,7 +41,7 @@ export default function BranchList() {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : '加载失败')
+          setError(err instanceof Error ? err.message : t('base_error_message'))
         }
       })
       .finally(() => {
@@ -58,12 +52,13 @@ export default function BranchList() {
     return () => {
       cancelled = true
     }
-  }, [summary])
+  }, [summary, t])
 
   useEffect(() => load(), [load])
 
   const base = `/${groupName}/${repositoryName}`
   const defaultBranch = config?.repository.defaultBranch ?? ''
+  const canWrite = (summary?.role ?? Role.NO_PERMISSION) >= Role.DEVELOPER
 
   const items: RefListItem[] = branches.map((branch) => ({
     key: branch.id || branch.name,
@@ -93,7 +88,6 @@ export default function BranchList() {
       load()
       refresh()
     } catch (err) {
-      // 0x040F：分支受保护（后端保护分支规则拒绝删除）。
       if (err instanceof ApiError && err.code === 0x040f) {
         toast.error(t('message.error.branchProtected'))
       } else {
@@ -112,8 +106,14 @@ export default function BranchList() {
       base={base}
       showActiveTabs
       canDelete={(item) => !item.isDefault}
-      onDelete={remove}
-      onCreate={() => navigate(`${base}/branches/new`)}
+      onDelete={canWrite ? remove : undefined}
+      onCreate={canWrite ? () => navigate(`${base}/branches/new`) : undefined}
+      onCreateMergeRequest={
+        canWrite
+          ? (branchName) =>
+              navigate(`${base}/mergerequests/new?sourceBranch=${encodeURIComponent(branchName)}`)
+          : undefined
+      }
     />
   )
 }

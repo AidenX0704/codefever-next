@@ -1,0 +1,1 @@
+import{t as e}from"./vendor-Cwr4aY6H.js";import{i as t}from"./i18n-B1ve0SBG.js";var n=e();function r({hoverable:e=!1,className:r,children:i,...a}){return(0,n.jsx)(`div`,{className:t(`cf-card`,e&&`cf-card--hoverable`,r),...a,children:i})}export{r as t};

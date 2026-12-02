@@ -1,18 +1,30 @@
 import { NavLink, Outlet, useLocation, useParams } from 'react-router'
 
 import { PageLoading } from '@/components/unit/Loading'
+import { RepositoryHeader } from '@/components/view/unit/RepositoryHeader'
+import { PermissionCode, Role, hasPermission } from '@/config/uac'
 import { useAppData } from '@/features/app-data/AppDataProvider'
 import { RepositoryProvider, useRepository } from '@/features/repository/RepositoryProvider'
-import { RepositoryHeader } from '@/components/view/unit/RepositoryHeader'
-import NotFound from '@/pages/NotFound'
 import { useT } from '@/i18n'
+import NotFound from '@/pages/NotFound'
 
+/** 仓库页内一级 Tabs（v5 §7.4 RepoHeader Tabs 行）：代码｜提交｜分支｜标签｜合并请求｜成员｜动态｜设置。 */
+type RepoTabKey =
+  | 'files'
+  | 'commits'
+  | 'branches'
+  | 'tags'
+  | 'mergerequests'
+  | 'members'
+  | 'activities'
+  | 'settings'
 
-/** 仓库页内一级 Tabs（v5 §7.4 RepoHeader Tabs 行）：代码｜提交｜分支｜标签｜合并请求｜设置。 */
-type RepoTabKey = 'files' | 'commits' | 'branches' | 'tags' | 'mergerequests' | 'settings'
+function escapeRegex(source: string): string {
+  return source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
 
 function RepositoryFrame() {
-  const { config, loading, notFound } = useRepository()
+  const { summary, config, loading, notFound } = useRepository()
   const { user, repositories } = useAppData()
 
   if (notFound) {
@@ -24,13 +36,15 @@ function RepositoryFrame() {
 
   // fork 来源：config.repository.forkFrom 是源仓库主键，从全局列表里反查。
   const forkSource = repositories.find((item) => item.id === config?.repository.forkFrom) ?? null
+  const role = summary?.role ?? Role.NO_PERMISSION
+  const canManageRepo =
+    hasPermission(role, PermissionCode.REPO_CHANGE_INFO) || role >= Role.MAINTAINER
 
   return (
     <div className="repo-page">
       {config ? (
         <RepositoryHeader config={config} user={user} forkSource={forkSource}>
-          {/* v5 §7.4：Tabs 行由页头承载（贴纸页底），不再是页头外面的独立导航条。 */}
-          <RepoTabs config={config} />
+          <RepoTabs config={config} canManageRepo={canManageRepo} />
         </RepositoryHeader>
       ) : null}
       <Outlet />
@@ -38,26 +52,52 @@ function RepositoryFrame() {
   )
 }
 
-/** v5 §7.4：仓库内二级导航 = RepoHeader 底部的下划线 Tabs（左侧上下文导航随 v5 退役）。 */
-function RepoTabs({ config }: { config: NonNullable<ReturnType<typeof useRepository>['config']> }) {
+/** v5 §7.4：仓库内一级导航 = RepoHeader 底部的下划线 Tabs（支持窄屏横向滚动，无权用户不显示设置）。 */
+function RepoTabs({
+  config,
+  canManageRepo,
+}: {
+  config: NonNullable<ReturnType<typeof useRepository>['config']>
+  canManageRepo: boolean
+}) {
   const t = useT()
   const { pathname } = useLocation()
   const repositoryPath = `/${config.group.name}/${config.repository.name}`
   const active = useRepoTab(repositoryPath, pathname)
 
+  const aliveMemberCount = (config.members ?? []).filter((m) => !m.deleteFlag).length
+
   const tabs: Array<{ key: RepoTabKey; label: string; to: string; count?: number }> = [
     { key: 'files', label: t('menu.file_pl'), to: repositoryPath },
     { key: 'commits', label: t('menu.commit_pl'), to: `${repositoryPath}/commits` },
-    { key: 'branches', label: t('menu.branch_pl'), to: `${repositoryPath}/branches` },
-    { key: 'tags', label: t('menu.tag_pl'), to: `${repositoryPath}/tags` },
-    // 未合并 MR 数挂在 Tab 上（GitHub 把 PR 数放在同位）；其余 Tab 不放计数。
+    {
+      key: 'branches',
+      label: t('menu.branch_pl'),
+      to: `${repositoryPath}/branches`,
+      count: config.branches?.length || undefined,
+    },
+    {
+      key: 'tags',
+      label: t('menu.tag_pl'),
+      to: `${repositoryPath}/tags`,
+      count: config.tags?.length || undefined,
+    },
     {
       key: 'mergerequests',
       label: t('menu.mergeRequest_pl'),
       to: `${repositoryPath}/mergerequests`,
       count: config.repository.mergeRequestCount.open,
     },
-    { key: 'settings', label: t('menu.setting_pl'), to: `${repositoryPath}/settings` },
+    {
+      key: 'members',
+      label: t('menu.member_pl'),
+      to: `${repositoryPath}/members`,
+      count: aliveMemberCount || undefined,
+    },
+    { key: 'activities', label: t('menu.activity_pl'), to: `${repositoryPath}/activities` },
+    ...(canManageRepo
+      ? [{ key: 'settings' as const, label: t('menu.setting_pl'), to: `${repositoryPath}/settings` }]
+      : []),
   ]
 
   return (
@@ -77,23 +117,19 @@ function RepoTabs({ config }: { config: NonNullable<ReturnType<typeof useReposit
   )
 }
 
-/** files Tab 兼容仓库根路径与 blame 子路径（与旧 drawer 的 active 语义一致）。 */
+/** 兼容仓库根路径、单条提交详情 `/commit/:hash` 及各子页路径。 */
 function useRepoTab(repositoryPath: string, pathname: string): RepoTabKey {
-  if (new RegExp(`^${repositoryPath}/commits`, 'i').test(pathname)) return 'commits'
-  if (new RegExp(`^${repositoryPath}/branches`, 'i').test(pathname)) return 'branches'
-  if (new RegExp(`^${repositoryPath}/tags`, 'i').test(pathname)) return 'tags'
-  if (new RegExp(`^${repositoryPath}/mergerequests`, 'i').test(pathname)) return 'mergerequests'
-  if (new RegExp(`^${repositoryPath}/settings`, 'i').test(pathname)) return 'settings'
+  const base = escapeRegex(repositoryPath)
+  if (new RegExp(`^${base}/commits?(/|$)`, 'i').test(pathname)) return 'commits'
+  if (new RegExp(`^${base}/branches(/|$)`, 'i').test(pathname)) return 'branches'
+  if (new RegExp(`^${base}/tags(/|$)`, 'i').test(pathname)) return 'tags'
+  if (new RegExp(`^${base}/mergerequests(/|$)`, 'i').test(pathname)) return 'mergerequests'
+  if (new RegExp(`^${base}/members(/|$)`, 'i').test(pathname)) return 'members'
+  if (new RegExp(`^${base}/activities(/|$)`, 'i').test(pathname)) return 'activities'
+  if (new RegExp(`^${base}/settings(/|$)`, 'i').test(pathname)) return 'settings'
   return 'files'
 }
 
-/**
- * 仓库页外壳：解析 `:groupName` / `:repositoryName` → 加载仓库 config → 渲染左侧导航 + 子页面。
- *
- * URL 形状与旧版保持一致：`/{组名}/{仓库名}/files`、`/commits`、`/branches`、`/tags`、`/settings/...`。
- * 组名/仓库名的合法性由 `RepositoryProvider` 的"列表里找不到即 404"承担
- * （react-router 8 不支持路径内嵌正则，见计划 §8 偏离 #3）。
- */
 export function RepositoryLayout() {
   const { groupName, repositoryName } = useParams()
 

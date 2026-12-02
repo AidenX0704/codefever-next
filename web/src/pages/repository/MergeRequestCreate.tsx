@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { ApiError } from '@/api/client'
 import { createMergeRequest, fetchBranchList, fetchCommitList } from '@/api/repository'
@@ -41,6 +41,8 @@ export default function MergeRequestCreate({ global = false }: MergeRequestCreat
   const toast = useToast()
   const navigate = useNavigate()
   const { groupName, repositoryName } = useParams()
+  const [searchParams] = useSearchParams()
+  const initialSourceBranch = searchParams.get('sourceBranch') ?? ''
   // 全局新建（/mergerequests/new）在仓库上下文之外，此时拿不到 summary/config，
   // 仓库改由用户在下拉里选，所以这里用"可选"上下文而不是必选的 useRepository()。
   const repository = useOptionalRepository()
@@ -55,7 +57,7 @@ export default function MergeRequestCreate({ global = false }: MergeRequestCreat
 
   const [sourceRepoId, setSourceRepoId] = useState('')
   const [targetRepoId, setTargetRepoId] = useState('')
-  const [sourceBranch, setSourceBranch] = useState('')
+  const [sourceBranch, setSourceBranch] = useState(initialSourceBranch)
   const [targetBranch, setTargetBranch] = useState('')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')

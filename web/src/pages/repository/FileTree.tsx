@@ -4,16 +4,17 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { fetchBlameInfo, fetchObject, fetchPathStack } from '@/api/repository'
 import { isDirectoryView } from '@/api/types'
 import type { BlameBlock, FileObject, ObjectEntry, ObjectView, PathStackEntry } from '@/api/types'
-import { Dropdown } from '@/components/unit/Dropdown'
+import { Button } from '@/components/unit/Button'
 import { EmptyState } from '@/components/unit/EmptyState'
 import { FormattedTime } from '@/components/unit/FormattedTime'
 import { Icon } from '@/components/unit/Icon'
-import { Loading } from '@/components/unit/Loading'
+import { ListSkeleton } from '@/components/unit/Skeleton'
 import { Table, TableWrap, TBody, TD, TR } from '@/components/unit/Table'
 import { TextField } from '@/components/unit/TextField'
 import { ObjectViewer } from '@/components/view/unit/ObjectViewer'
 import { RepositoryEmpty } from '@/components/view/unit/RepositoryEmpty'
-import { psBranch, psCaretDown, psCommit, psFile, psFolder, psRepository, plSearch } from '@/config/icons'
+import { RevisionSelect } from '@/components/view/unit/RevisionSelect'
+import { plSearch, psCommit, psFile, psFolder, psRepository } from '@/config/icons'
 import { useAppData } from '@/features/app-data/AppDataProvider'
 import { useRepository } from '@/features/repository/RepositoryProvider'
 import { resolveMember } from '@/helpers/members'
@@ -22,17 +23,6 @@ import { useT } from '@/i18n'
 
 /**
  * 文件浏览页（`/{组}/{仓库}/files[/{path}]`）。
- *
- * 数据链路（与旧版 `components/view/FileTree.js` 一致）：
- *   1. `repository/config` 已由外壳加载 → 拿默认分支与分支/标签列表；
- *   2. `repository/pathStack?revision&path` → 路径上每一级目录项（**最后一项的 object 就是当前目录/文件的 git 对象**）；
- *   3. `repository/object?parent=<对象>&path=<路径>&revision=<ref>` → "当前这一层"：
- *      目录返回 entries、文件返回 blob；同一次响应还带回**当前路径的最后一次提交**；
- *   4. 面包屑由 pathStack 给出每一级目录项。
- *
- * 相比旧版补齐的能力：**文件名过滤**、**README 自动渲染**、**submodule 条目**、
- * **当前目录最后一条提交行**、**空仓库初始化引导**、**blame 模式**、
- * 以及文件内容区的**复制路径 / 复制代码 / Markdown 渲染切换 / 历史入口**。
  */
 export default function FileTree() {
   const t = useT()
@@ -49,8 +39,6 @@ export default function FileTree() {
   const effectiveRev = rev || defaultBranch
   const base = `/${groupName}/${repositoryName}`
 
-  // 路由通配段：/files 之后的全部内容就是仓库内的路径，这里从 URL 自行拆解，
-  // 避免依赖 react-router 5 的 `:rev:path(/.*)` 复合参数（v8 不支持）。
   const path = useMemo(() => {
     const marker = `/${groupName}/${repositoryName}/files`
     const raw = location.startsWith(marker) ? location.slice(marker.length).replace(/^\//, '') : ''
@@ -70,10 +58,7 @@ export default function FileTree() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  /** 竞态守卫：只有最后一次 load 的结果会被采纳。 */
   const loadSeq = useRef(0)
-
-  /** 空仓库：连一个分支都没有（旧版 `FileTree.js` 用 `branches.length === 0` 判定）。 */
   const isEmptyRepo = (config?.branches?.length ?? 0) === 0
 
   const load = useCallback(async () => {
@@ -91,7 +76,6 @@ export default function FileTree() {
     setBlame([])
     setFilter('')
 
-    // 空仓库没有可解析的 ref，直接交给"初始化引导"渲染。
     if (isEmptyRepo) {
       return
     }
@@ -114,7 +98,6 @@ export default function FileTree() {
     setObject(view)
 
     if (isDirectoryView(view)) {
-      // README 自动渲染：当前目录里存在 readme.md 时把它的内容取出来。
       const readmeEntry = view.object.find(
         (entry) => entry.name.toLowerCase() === 'readme.md',
       )
@@ -151,7 +134,7 @@ export default function FileTree() {
     load()
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : '加载失败')
+          setError(err instanceof Error ? err.message : t('base_error_message'))
         }
       })
       .finally(() => {
@@ -162,25 +145,20 @@ export default function FileTree() {
     return () => {
       cancelled = true
     }
-  }, [load])
+  }, [load, t])
 
-  const refItems = useMemo(() => {
-    const branches = (config?.branches ?? []).map((branch) => ({
-      key: `b-${branch.id}`,
-      label: branch.name,
-      onClick: () => navigate(`${base}/files?rev=${encodeURIComponent(branch.name)}`),
-    }))
-    const tags = (config?.tags ?? []).map((tag) => ({
-      key: `t-${tag.id}`,
-      label: tag.name,
-      onClick: () => navigate(`${base}/files?rev=${encodeURIComponent(tag.name)}`),
-    }))
-    return [...branches, ...tags]
-  }, [config, base, navigate])
+  const handleSelectRevision = useCallback(
+    (nextRef: string) => {
+      const encodedPath = path
+        ? `/${path.split('/').map(encodeURIComponent).join('/')}`
+        : ''
+      navigate(`${base}/files${encodedPath}?rev=${encodeURIComponent(nextRef)}`)
+    },
+    [base, navigate, path],
+  )
 
   const file = object?.type === 'blob' ? (object.object as FileObject) : null
 
-  /** 目录优先、再子模块、最后普通文件（对齐旧版 `makeFileListData` 的排序）。 */
   const sortedEntries = useMemo(() => {
     const list = isDirectoryView(object) ? object.object : []
     const rank = (entry: ObjectEntry) => (entry.type === 'tree' ? 0 : entry.type === 'commit' ? 1 : 2)
@@ -207,33 +185,35 @@ export default function FileTree() {
     setSearchParams(params)
   }
 
+  const historyHref = path
+    ? `${base}/commits/${encodeURIComponent(effectiveRev)}/${path.split('/').map(encodeURIComponent).join('/')}`
+    : `${base}/commits/${encodeURIComponent(effectiveRev)}`
+
   return (
     <div className="page">
-      {/* 空仓库连默认分支都没有，工具条无从选择（与旧版一致：仅在有默认分支时渲染）。 */}
       {!isEmptyRepo ? (
         <div className="file-toolbar">
-          <div className="row">
-            <Dropdown
-              triggerClassName="file-toolbar__rev"
-              trigger={
-                <>
-                  <Icon icon={psBranch} size={16} />
-                  {effectiveRev}
-                  <Icon icon={psCaretDown} size={12} />
-                </>
-              }
-              items={refItems}
-              minWidth={200}
+          <div className="file-toolbar__left">
+            <RevisionSelect
+              value={effectiveRev}
+              branches={config?.branches ?? []}
+              tags={config?.tags ?? []}
+              defaultBranch={config?.repository.defaultBranch}
+              repositoryBase={base}
+              onSelect={handleSelectRevision}
             />
-            <nav className="breadcrumb">
+            <nav className="breadcrumb breadcrumb--mono" aria-label={t('menu.file_pl')}>
               <Link className="breadcrumb__link" to={`${base}/files?rev=${encodeURIComponent(effectiveRev)}`}>
                 {repositoryName}
               </Link>
               {crumbs.map((name, index) => {
-                const sub = `${base}/files/${crumbs.slice(0, index + 1).join('/')}?rev=${encodeURIComponent(effectiveRev)}`
+                const sub = `${base}/files/${crumbs
+                  .slice(0, index + 1)
+                  .map(encodeURIComponent)
+                  .join('/')}?rev=${encodeURIComponent(effectiveRev)}`
                 const isLast = index === crumbs.length - 1
                 return (
-                  <span key={sub} className="row">
+                  <span key={sub} className="breadcrumb__item">
                     <span className="breadcrumb__sep">/</span>
                     {isLast ? (
                       <span className="breadcrumb__current">{name}</span>
@@ -248,25 +228,48 @@ export default function FileTree() {
             </nav>
           </div>
 
-          <div className="row">
-            <TextField
-              containerClassName="file-toolbar__search"
-              placeholder={t('label.search')}
-              value={filter}
-              startAdornment={<Icon icon={plSearch} size={16} />}
-              onChange={(event) => setFilter(event.target.value)}
-            />
-          </div>
+          {!file ? (
+            <div className="file-toolbar__right">
+              <TextField
+                containerClassName="file-toolbar__search"
+                placeholder={t('repo.filterFilesPlaceholder')}
+                value={filter}
+                startAdornment={<Icon icon={plSearch} size={16} />}
+                onChange={(event) => setFilter(event.target.value)}
+              />
+            </div>
+          ) : null}
         </div>
       ) : null}
 
-      {error ? <div className="auth-message">{error}</div> : null}
-      {loading ? <Loading /> : null}
-
-      {/* v5 §6 G4：文件列表是一张纸页 —— 最新提交条（48px）作页首，目录在前文件在后的 40px 行。 */}
-      {!loading && !file && (object?.commit || sortedEntries.length > 0) ? (
+      {error ? (
         <div className="list-sheet">
-          {!loading && object?.commit ? (
+          <EmptyState
+            title={path ? t('repo.pathMissingOnRef', { s: effectiveRev }) : error}
+            notice={path ? error : undefined}
+            action={
+              path ? (
+                <Button
+                  variant="contained"
+                  onClick={() => navigate(`${base}/files?rev=${encodeURIComponent(effectiveRev)}`)}
+                >
+                  {t('repo.backToRepoRoot')}
+                </Button>
+              ) : undefined
+            }
+          />
+        </div>
+      ) : null}
+
+      {loading ? (
+        <div className="list-sheet">
+          <ListSkeleton rows={6} />
+        </div>
+      ) : null}
+
+      {!loading && !error && !file && (object?.commit || sortedEntries.length > 0) ? (
+        <div className="list-sheet">
+          {object?.commit ? (
             (() => {
               const commitAuthor = resolveMember(config?.members, object.commit.email)
               return (
@@ -285,7 +288,12 @@ export default function FileTree() {
                     <FormattedTime timestamp={object.commit.time} />
                   </span>
                   <span className="file-sheet-head__spacer" aria-hidden="true" />
-                  <Link className="file-sheet-head__history" to={`${base}/commits`} aria-label={t('label.commit')} title={t('label.commit')}>
+                  <Link
+                    className="file-sheet-head__history"
+                    to={historyHref}
+                    aria-label={t('label.history')}
+                    title={t('label.history')}
+                  >
                     <Icon icon={psCommit} size={16} />
                   </Link>
                 </div>
@@ -293,14 +301,21 @@ export default function FileTree() {
             })()
           ) : null}
 
-          {!loading && !file && sortedEntries.length > 0 ? (
-            <TableWrap>
+          {sortedEntries.length > 0 && visibleEntries.length === 0 ? (
+            <EmptyState
+              title={t('repo.noMatchingFile')}
+              action={
+                <Button variant="outlined" onClick={() => setFilter('')}>
+                  {t('repo.clearFilters')}
+                </Button>
+              }
+            />
+          ) : sortedEntries.length > 0 ? (
+            <TableWrap className="file-table-wrap">
               <Table className="cf-table--file">
-                {/* v5 §6 G4：文件列表无表头行（目录在前文件在后，行内自明）。 */}
                 <TBody>
                   {visibleEntries.map((entry) => {
                     if (entry.type === 'commit') {
-                      // 子模块（.gitmodules）：不可进入，只展示指向的提交。
                       return (
                         <TR key={entry.object + entry.name}>
                           <TD className="file-table__name-cell">
@@ -310,17 +325,24 @@ export default function FileTree() {
                               <span className="file-table__submodule">@{entry.object.slice(0, 8)}</span>
                             </span>
                           </TD>
-                          <TD />
-                          <TD />
+                          <TD className="file-table__commit-cell" />
+                          <TD className="file-table__time-cell" />
                         </TR>
                       )
                     }
-                    const href = `${base}/files/${path ? `${path}/` : ''}${encodeURIComponent(entry.name)}?rev=${encodeURIComponent(effectiveRev)}`
+                    const encodedSubPath = path
+                      ? `${path.split('/').map(encodeURIComponent).join('/')}/${encodeURIComponent(entry.name)}`
+                      : encodeURIComponent(entry.name)
+                    const href = `${base}/files/${encodedSubPath}?rev=${encodeURIComponent(effectiveRev)}`
                     return (
                       <TR key={entry.object + entry.name}>
                         <TD className="file-table__name-cell">
                           <Link className="file-table__name" to={href}>
-                            <Icon icon={entry.type === 'tree' ? psFolder : psFile} size={16} />
+                            <Icon
+                              icon={entry.type === 'tree' ? psFolder : psFile}
+                              size={16}
+                              className={entry.type === 'tree' ? 'file-table__folder-icon' : 'file-table__file-icon'}
+                            />
                             <span className="file-table__name-label">{entry.name}</span>
                           </Link>
                         </TD>
@@ -331,7 +353,9 @@ export default function FileTree() {
                             </Link>
                           ) : null}
                         </TD>
-                        <TD className="file-table__time-cell">{entry.commit ? <FormattedTime timestamp={entry.commit.time} /> : null}</TD>
+                        <TD className="file-table__time-cell">
+                          {entry.commit ? <FormattedTime timestamp={entry.commit.time} /> : null}
+                        </TD>
                       </TR>
                     )
                   })}
@@ -342,11 +366,13 @@ export default function FileTree() {
         </div>
       ) : null}
 
-      {!loading && !file && sortedEntries.length === 0 && !isEmptyRepo ? (
-        <EmptyState imageName="commits-empty.png" title={t('message._S_listEmpty', { s: t('label.file') })} />
+      {!loading && !error && !file && sortedEntries.length === 0 && !isEmptyRepo ? (
+        <div className="list-sheet">
+          <EmptyState imageName="commits-empty.png" title={t('message._S_listEmpty', { s: t('label.file') })} />
+        </div>
       ) : null}
 
-      {!loading && file ? (
+      {!loading && !error && file ? (
         <ObjectViewer
           file={file}
           path={path}
@@ -358,12 +384,13 @@ export default function FileTree() {
         />
       ) : null}
 
-      {!loading && readme?.type === 'blob' ? (
+      {!loading && !error && readme?.type === 'blob' ? (
         <ObjectViewer
           file={readme.object as FileObject}
           path={path ? `${path}/${readmeName}` : readmeName}
           base={base}
           rev={effectiveRev}
+          readmeMode
         />
       ) : null}
 
@@ -371,7 +398,8 @@ export default function FileTree() {
         <RepositoryEmpty
           repositoryName={config?.repository.name ?? ''}
           groupName={config?.group.name ?? ''}
-          host={user?.host ?? ''}
+          user={user}
+          defaultBranch={config?.repository.defaultBranch}
         />
       ) : null}
     </div>

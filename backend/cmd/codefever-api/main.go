@@ -22,12 +22,14 @@ import (
 	"time"
 
 	"codefever-next/backend/internal/appdir"
+	"codefever-next/backend/internal/authkeys"
 	"codefever-next/backend/internal/config"
 	"codefever-next/backend/internal/db"
 	"codefever-next/backend/internal/events"
 	"codefever-next/backend/internal/gitsvc"
 	"codefever-next/backend/internal/handlers"
 	"codefever-next/backend/internal/httpapi"
+	"codefever-next/backend/internal/importer"
 	"codefever-next/backend/internal/mailer"
 	"codefever-next/backend/internal/repo"
 	"codefever-next/backend/internal/session"
@@ -265,8 +267,14 @@ func run(baseDir, addr string, logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	// 管理端禁用账号 / 重置口令时需要吊销会话。
+	// 管理端禁用账号 / 重置口令时需要吊销会话；数据导入需要数据库、Git、头像磁盘与 SSH 公钥同步器。
 	admin.Sessions = sessions
+	admin.Importer = importer.NewManager(
+		sqlDB,
+		gitSvc,
+		disk,
+		authkeys.NewWriter(cfg.BaseDir, cfg.Env.Users.Git, cfg.Env.CLI.Git),
+	)
 	admin.Register(srv)
 
 	// 内部网关回调（Go 网关与 git 钩子的唯一通道）。

@@ -477,10 +477,18 @@
   --rail-current: var(--rail-current-collapsed);
 }
 
-/* <1200 侧栏强制收起（v5 §13.5） */
+/* ≤1199px 侧栏强制收起为 72px 图标栏；≤819px 侧栏抽屉化、内容区满幅（v5 §3.3 / §13.5） */
 @media (max-width: 1199px) {
-  :root {
+  :root,
+  :root[data-rail] {
     --rail-current: var(--rail-current-collapsed);
+  }
+}
+
+@media (max-width: 819px) {
+  :root,
+  :root[data-rail] {
+    --rail-current: 0px;
   }
 }
 

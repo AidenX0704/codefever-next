@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from 'react-router'
 
 import { AppShell } from '@/components/layout/AppShell'
 import { RepositoryLayout } from '@/components/layout/RepositoryLayout'
+import { RepoSettingsLayout } from '@/components/layout/RepoSettingsLayout'
 import { SettingsLayout } from '@/components/layout/SettingsLayout'
 import { GroupLayout } from '@/components/layout/GroupLayout'
 import { AdminLayout } from '@/components/layout/AdminLayout'
@@ -94,6 +95,7 @@ const AdminDashboard = lazyRoute(() => import('@/pages/admin/Dashboard'))
 const AdminUsers = lazyRoute(() => import('@/pages/admin/Users'))
 const AdminGroups = lazyRoute(() => import('@/pages/admin/Groups'))
 const AdminRepositories = lazyRoute(() => import('@/pages/admin/Repositories'))
+const AdminDataImport = lazyRoute(() => import('@/pages/admin/DataImport'))
 const Doc = lazyRoute(() => import('@/pages/Doc'))
 const GroupSettingsGeneral = lazyRoute(() => import('@/pages/group/SettingsGeneral'))
 const GroupSettingsMembers = lazyRoute(() => import('@/pages/group/SettingsMembers'))
@@ -171,6 +173,7 @@ export const router = createBrowserRouter([
           { path: 'users', element: suspense(<AdminUsers />) },
           { path: 'groups', element: suspense(<AdminGroups />) },
           { path: 'repositories', element: suspense(<AdminRepositories />) },
+          { path: 'import', element: suspense(<AdminDataImport />) },
         ],
       },
       { path: 'mergerequests', element: suspense(<GlobalMergeRequestBoard />) },
@@ -198,11 +201,17 @@ export const router = createBrowserRouter([
           { path: 'mergerequests/:mid', element: suspense(<MergeRequestDetailPage />) },
           { path: 'members', element: suspense(<RepoSettingsMembers />) },
           { path: 'activities', element: suspense(<RepositoryActivityList />) },
-          { path: 'settings', element: suspense(<RepoSettingsGeneral />) },
-          { path: 'settings/general', element: suspense(<RepoSettingsGeneral />) },
-          { path: 'settings/branch', element: suspense(<RepoSettingsBranch />) },
-          { path: 'settings/webhook', element: suspense(<RepoSettingsWebhook />) },
-          { path: 'settings/advanced', element: suspense(<RepoSettingsAdvanced />) },
+          {
+            path: 'settings',
+            element: <RepoSettingsLayout />,
+            children: [
+              { index: true, element: <Navigate to="general" replace /> },
+              { path: 'general', element: suspense(<RepoSettingsGeneral />) },
+              { path: 'branch', element: suspense(<RepoSettingsBranch />) },
+              { path: 'webhook', element: suspense(<RepoSettingsWebhook />) },
+              { path: 'advanced', element: suspense(<RepoSettingsAdvanced />) },
+            ],
+          },
         ],
       },
       { path: '*', element: suspense(<NotFound />) },

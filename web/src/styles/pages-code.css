@@ -1,8 +1,5 @@
 /*
- * 代码查看器样式（口径来自旧 components/unit/CodeViewer.js）：
- *   行号列宽 32px、左右内边距 8px、右对齐、12px、文字色 text-lighter、底色 bg-main，
- *   行高 16px，代码单元允许换行。
- * Prism token 的配色由 prism-coy 主题提供（第三方固定值，见 helpers/prism.ts）。
+ * 代码查看器样式（DESIGN.md §3.4 / §6 G5：实色底、关闭连字、点击行号整行实色高亮，无左侧竖条）。
  */
 
 .cf-code {
@@ -10,23 +7,44 @@
   table-layout: fixed;
   border-collapse: collapse;
   font-family: var(--font-mono);
-  font-size: var(--fs-caption);
+  font-size: var(--fs-code);
+  font-variant-ligatures: none;
+}
+
+.cf-code__row:hover .cf-code__lineno {
+  color: var(--text-primary);
 }
 
 .cf-code__lineno {
-  width: calc(var(--sp-4) * 4);
-  padding: 0 var(--sp-4);
+  width: calc(var(--sp-4) * 7);
+  padding: 0 var(--sp-3);
   color: var(--code-gutter-fg);
   background: var(--code-bg);
-  line-height: calc(var(--sp-4) * 2);
+  line-height: calc(var(--sp-4) * 2.5);
   text-align: right;
   vertical-align: top;
   user-select: none;
 }
 
+.cf-code__lineno-btn {
+  display: inline-block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.cf-code__lineno-btn:hover {
+  color: var(--brand-text);
+}
+
 .cf-code__cell {
-  padding: 0 var(--sp-4);
-  line-height: calc(var(--sp-4) * 2);
+  padding: 0 var(--sp-5);
+  line-height: calc(var(--sp-4) * 2.5);
   overflow-wrap: break-word;
   vertical-align: top;
 }
@@ -34,11 +52,12 @@
 .cf-code__code {
   font-family: inherit;
   font-size: inherit;
+  font-variant-ligatures: none;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 .cf-code__row--focus .cf-code__lineno,
 .cf-code__row--focus .cf-code__cell {
-  background: var(--brand-subtle);
+  background: var(--bg-selected);
 }

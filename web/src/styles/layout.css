@@ -40,8 +40,6 @@
   z-index: var(--z-header);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
   height: var(--layout-header);
   padding: 0 var(--layout-page-px) 0 calc(var(--rail-current) + var(--layout-page-px));
   background: var(--topbar-frost-bg);
@@ -49,70 +47,254 @@
   color: var(--text-primary);
 }
 
-.app-header__left,
-.app-header__right {
+.app-header__inner {
   display: flex;
   align-items: center;
-  gap: calc(var(--sp-4) * 2);
+  justify-content: space-between;
+  gap: var(--sp-4);
+  width: 100%;
+  max-width: var(--layout-content-max);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+@media (max-width: 1199px) {
+  .app-header {
+    padding-right: var(--sp-8);
+    padding-left: calc(var(--rail-current) + var(--sp-8));
+  }
+}
+
+@media (max-width: 767px) {
+  .app-header {
+    padding-right: var(--sp-6);
+    padding-left: calc(var(--rail-current) + var(--sp-6));
+  }
+}
+
+.app-header__left {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.app-header__right {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.app-header__menu-btn {
+  display: none;
+}
+
+@media (max-width: 819px) {
+  .app-header__menu-btn {
+    display: inline-flex;
+  }
 }
 
 .app-header__anchor {
   display: inline-flex;
 }
 
-/* 面包屑（v5 §4.3 左位）：当前平台分区，13px / 500。 */
-.app-header__crumb {
-  color: var(--text-primary);
+/* 多级可点击面包屑（v5 §4.3）：上级 fg-3 可点击，末级 fg-1 500，单行优雅截断。 */
+.app-crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  overflow: hidden;
   font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
 }
 
-/* 页头中部 ⌘K 命令面板按钮已于 2026-11-22 减负下线（CommandPalette 同批移除）。 */
+.app-crumbs__node {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.app-crumbs__node:last-child {
+  flex: 0 1 auto;
+}
+
+.app-crumbs__sep {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.app-crumbs__link {
+  overflow: hidden;
+  max-width: calc(var(--sp-4) * 28);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  color: var(--text-tertiary);
+  font-weight: var(--fw-regular);
+  text-overflow: ellipsis;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.app-crumbs__link:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.app-crumbs__current {
+  overflow: hidden;
+  max-width: calc(var(--sp-4) * 36);
+  padding: var(--sp-1) var(--sp-2);
+  color: var(--text-primary);
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-crumbs__mono {
+  font-family: var(--font-mono);
+}
+
+.app-crumbs-compact {
+  display: none;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-size: var(--fs-small);
+}
+
+.app-crumbs-compact__back {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.app-crumbs-compact__back:hover {
+  color: var(--brand-text);
+  text-decoration: none;
+}
+
+.app-crumbs-compact__parent {
+  overflow: hidden;
+  max-width: calc(var(--sp-4) * 14);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-crumbs-compact__slash {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.app-crumbs-compact__current {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .app-crumbs {
+    display: none;
+  }
+
+  .app-crumbs-compact {
+    display: flex;
+  }
+}
 
 .app-header__user {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-4);
+  gap: var(--sp-2);
+  height: var(--ctl-h);
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
   cursor: pointer;
   color: var(--text-secondary);
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 
-.app-header__avatar {
-  display: inline-flex;
-  width: calc(var(--sp-4) * 4);
-  height: calc(var(--sp-4) * 4);
+.app-header__user:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-user-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-user-summary__name {
   overflow: hidden;
-  border-radius: 50%;
-  background: var(--bg-subtle);
-  object-fit: cover;
+  color: var(--text-primary);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* 页面通用节奏：内边距 24px 48px（与旧版 Main.js 的 spacing(3) spacing(6) 一致） */
-/* 页面骨架（V3 §7.2）：上下 28 / 左右 32（≥1440），
-   1024–1439 收到 24，<1024 收到 16。旧值左右 48 让密集列表少了 32px 可用宽度。 */
+.app-user-summary__email {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-menu-icon-spacer {
+  display: inline-block;
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/* 页面骨架（v5 §3.3 / §5.1）：居中最大宽 1680，≤1199 内边距 24，≤767 内边距 16。 */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--sp-8);
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin-inline: auto;
   padding: var(--layout-page-py) var(--layout-page-px);
 }
 
-@media (max-width: 1439px) {
+@media (max-width: 1199px) {
   .page {
     padding-right: var(--sp-8);
     padding-left: var(--sp-8);
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   .page {
-    padding-right: var(--sp-6);
-    padding-left: var(--sp-6);
+    gap: var(--sp-6);
+    padding: var(--sp-6);
   }
 }
 
 /* 带左侧导航的页面：整体满幅，内边距交给右侧内容列（侧栏因此能贴左、满高）。 */
 .page--full {
+  max-width: none;
   padding: 0;
   gap: 0;
 }
@@ -236,6 +418,13 @@
 }
 
 /* 品牌行：方格构成的图形标（2×2，一格提亮），产品名 14/600。 */
+.cf-rail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
 .cf-rail__brand {
   display: inline-flex;
   align-items: center;
@@ -243,8 +432,28 @@
   height: calc(var(--sp-4) * 5);
   padding: 0 var(--sp-2);
   border: 0;
+  border-radius: var(--r-sm);
   background: transparent;
   cursor: pointer;
+}
+
+.cf-rail__mobile-close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctl-h-sm);
+  height: var(--ctl-h-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.cf-rail__mobile-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .cf-rail__mark {
@@ -366,6 +575,7 @@
   display: none;
 }
 
+.cf-rail--collapsed .cf-rail__head,
 .cf-rail--collapsed .cf-rail__brand,
 .cf-rail--collapsed .cf-rail__item,
 .cf-rail--collapsed .cf-rail__collapse {
@@ -376,6 +586,100 @@
 
 .cf-rail--collapsed .cf-rail__item {
   height: calc(var(--sp-4) * 6);
+}
+
+/* 820–1199px：视口强制收起为 72px 紧凑图标栏，与 --rail-current 保持严格一致，不遮盖正文。 */
+@media (max-width: 1199px) and (min-width: 820px) {
+  .cf-rail {
+    width: var(--layout-side-collapsed);
+    padding: var(--sp-5) var(--sp-4) var(--sp-6);
+  }
+
+  .cf-rail .cf-rail__label,
+  .cf-rail .cf-rail__group-title,
+  .cf-rail .cf-rail__brand-name,
+  .cf-rail .cf-rail__collapse {
+    display: none;
+  }
+
+  .cf-rail .cf-rail__head,
+  .cf-rail .cf-rail__brand,
+  .cf-rail .cf-rail__item {
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+  }
+
+  .cf-rail .cf-rail__item {
+    height: calc(var(--sp-4) * 6);
+  }
+}
+
+/* ≤819px：移动端侧滑抽屉模式（DESIGN.md §4.1 / §13.5）。 */
+.cf-rail-backdrop {
+  display: none;
+}
+
+@media (max-width: 819px) {
+  .cf-rail-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    display: block;
+    background: var(--scrim);
+  }
+
+  .cf-rail,
+  .cf-rail--collapsed {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: var(--z-drawer);
+    width: calc(var(--sp-4) * 32);
+    padding: var(--sp-5) var(--sp-5) var(--sp-6);
+    border-radius: 0 var(--r-lg) var(--r-lg) 0;
+    background: var(--bg-sheet);
+    backdrop-filter: none;
+    box-shadow: var(--shadow-4);
+    transform: translateX(-104%);
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  .cf-rail--mobile-open {
+    transform: translateX(0);
+  }
+
+  .cf-rail--collapsed .cf-rail__label,
+  .cf-rail--collapsed .cf-rail__group-title,
+  .cf-rail--collapsed .cf-rail__brand-name {
+    display: initial;
+  }
+
+  .cf-rail--collapsed .cf-rail__head {
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+
+  .cf-rail--collapsed .cf-rail__brand {
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    padding: 0 var(--sp-2);
+  }
+
+  .cf-rail--collapsed .cf-rail__item {
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    height: 38px;
+    padding: 0 var(--sp-3);
+  }
+
+  .cf-rail .cf-rail__collapse {
+    display: none;
+  }
+
+  .cf-rail .cf-rail__mobile-close {
+    display: inline-flex;
+  }
 }
 
 /* ------------------------------ 仓库页头（v5 §7.4 RepoHeader） ------------------------------ */
@@ -485,24 +789,55 @@
 
 .file-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
-  padding: var(--sp-4) 0;
-  border-bottom: 1px solid var(--line);
+}
+
+.file-toolbar__left {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.file-toolbar__right {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sp-3);
 }
 
 .breadcrumb {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2);
   min-width: 0;
-  font-size: var(--fs-body);
+  font-size: var(--fs-small);
+}
+
+.breadcrumb--mono {
+  font-family: var(--font-mono);
+}
+
+.breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
 }
 
 .breadcrumb__link {
   color: var(--brand-text);
   text-decoration: none;
+}
+
+.breadcrumb__link:hover {
+  text-decoration: underline;
 }
 
 .breadcrumb__sep {
@@ -511,21 +846,52 @@
 
 .breadcrumb__current {
   color: var(--text-primary);
+  font-weight: var(--fw-medium);
 }
 
-/* 分支/标签选择器（口径来自旧版 RevisionSelector：outlined 外框控件） */
+/* 分支/标签选择器触发器（实色纸页 + 1px 描边） */
 .file-toolbar__rev {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
   height: var(--ctl-h);
+  max-width: calc(var(--sp-4) * 32);
   padding: 0 var(--sp-4);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
-  background: var(--bg-canvas);
+  background: var(--bg-sheet);
   color: var(--text-primary);
-  font-size: var(--fs-body);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
   cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+
+.file-toolbar__rev:hover {
+  background: var(--bg-hover);
+}
+
+.file-toolbar__rev--open {
+  border-color: var(--brand);
+}
+
+.file-toolbar__rev-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-toolbar__rev-caret {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  transition: transform var(--dur-fast) var(--ease-standard);
+}
+
+.file-toolbar__rev-caret--open {
+  transform: rotate(180deg);
+  color: var(--brand-text);
 }
 
 /* 仓库页顶部"当前路径最近提交"卡片（口径来自旧版 FileTree.classes.commit：1px 边框圆角盒）。 */
@@ -796,10 +1162,28 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin-inline: auto;
   padding: var(--layout-page-py) var(--layout-page-px);
 }
 
+@media (max-width: 1199px) {
+  .repo-page {
+    padding-right: var(--sp-8);
+    padding-left: var(--sp-8);
+  }
+}
+
+@media (max-width: 767px) {
+  .repo-page {
+    gap: var(--sp-5);
+    padding: var(--sp-6);
+  }
+}
+
 .repo-page > .page {
+  max-width: none;
   padding: 0;
   gap: var(--sp-6);
 }
@@ -834,18 +1218,43 @@
 }
 
 /* Tabs 在页头纸页内：左右外扩到容器边缘（负 margin + 等值内边距复原对齐），
-   自身的下边线让位给容器 border（Tab 激活指示条恰好压住那条线）。 */
+   自身的下边线让位给容器 border（Tab 激活指示条恰好压住那条线）；小屏横向顺滑滚动。 */
 .repo-head .repo-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
   margin: 0 calc(-1 * var(--sp-6));
   padding: 0 var(--sp-6);
   border-bottom: 0;
+}
+
+.repo-head .repo-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.repo-head .repo-tabs .cf-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0 var(--sp-5);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.repo-head .repo-tabs .cf-tab:hover {
+  text-decoration: none;
 }
 
 /* ------------------------------ v5 §6 G11 设置页（左锚点导航 200） ------------------------------ */
 .settings-page {
   flex-direction: row;
   align-items: flex-start;
-  gap: var(--rail-gap);
+  gap: var(--sp-6);
+}
+
+/* 仓库内的设置子页外层已有 .repo-page 提供内边距，避免叠加。 */
+.repo-page > .repo-settings-page {
+  padding: 0;
+  gap: var(--sp-6);
 }
 
 /* 锚点导航：200px 纸页面板，sticky 跟随（G11 口径）。 */
@@ -853,7 +1262,7 @@
   position: sticky;
   top: calc(var(--layout-header) + var(--sp-6));
   flex: 0 0 auto;
-  width: calc(var(--sp-4) * 25);
+  width: calc(var(--sp-4) * 26);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--bg-sheet);
@@ -869,11 +1278,23 @@
 .settings-nav__item {
   display: flex;
   align-items: center;
+  gap: var(--sp-3);
   height: var(--ctl-h);
   padding: 0 var(--sp-4);
   border-radius: var(--r-sm);
   color: var(--text-secondary);
   font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+.settings-nav__icon {
+  flex: 0 0 auto;
+}
+
+.settings-nav__item:hover,
+.settings-nav__item:focus,
+.settings-nav__item:focus-visible,
+.settings-nav__item:active {
   text-decoration: none;
 }
 
@@ -883,10 +1304,12 @@
 }
 
 /* 激活 = --bg-selected 底 + --brand-text，无竖条（v5 G11）。 */
-.settings-nav__item--active {
+.settings-nav__item--active,
+.settings-nav__item--active:hover {
   background: var(--bg-selected);
   color: var(--brand-text);
   font-weight: var(--fw-medium);
+  text-decoration: none;
 }
 
 .settings-page__main {
@@ -895,6 +1318,11 @@
   flex-direction: column;
   gap: var(--sp-6);
   min-width: 0;
+}
+
+.settings-page__main > .page {
+  max-width: none;
+  padding: 0;
 }
 
 @media (max-width: 991px) {

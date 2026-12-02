@@ -639,3 +639,19 @@ export async function fetchMergeRequestComments(mergeRequestKey: string): Promis
 export function addMergeRequestComment(mergeRequestKey: string, body: string) {
   return post('/api/repository/addMergeRequestComment', { mergeRequestId: mergeRequestKey, body })
 }
+
+/* ------------------------------ 归档下载 ------------------------------ */
+
+/** 拼装仓库指定分支 / 标签 / 提交的源码归档下载地址（`zip` | `tar.gz`）。 */
+export function repositoryArchiveUrl(
+  repositoryKey: string,
+  ref: string,
+  format: 'zip' | 'tar.gz',
+): string {
+  const params = new URLSearchParams({
+    repositoryId: repositoryKey,
+    ref,
+    format,
+  })
+  return `/api/repository/archive?${params.toString()}`
+}

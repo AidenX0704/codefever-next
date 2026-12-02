@@ -4,25 +4,21 @@ import { ACTIVITY_CATEGORY, fetchRepositoryActivities } from '@/api/repository'
 import type { ActivityItem } from '@/api/types'
 import { EmptyState } from '@/components/unit/EmptyState'
 import { FilterBar } from '@/components/unit/FilterBar'
-import { Loading } from '@/components/unit/Loading'
+import { ListSkeleton } from '@/components/unit/Skeleton'
 import { Pagination } from '@/components/unit/Table'
 import { useToast } from '@/components/unit/Toast'
 import { ActivityFeed } from '@/components/view/unit/ActivityFeed'
 import { useAppData } from '@/features/app-data/AppDataProvider'
 import { useRepository } from '@/features/repository/RepositoryProvider'
+import { useDebouncedValue } from '@/helpers/useDebouncedValue'
 import { useT } from '@/i18n'
 
-/** 每页条数（旧版 `ActivityList.js` 的 pagesize = 20）。 */
 const PAGE_SIZE = 20
 
 /**
  * 仓库动态（`/{组}/{仓库}/activities`）。
  *
- * `repository/activities?repository&category&keyword&page&pagesize`（category 由后端 `parseCategory` 校验）。
- * 渲染交给 `ActivityFeed`（41 个活动码的表驱动实现，与旧 `config/Activity.js` 文案一一对应）。
- *
- * 与旧版对齐的三件事：**分类页签**（全部/提交/MR/成员）、**关键字搜索**（回车提交）、
- * **翻页**（每页 20 条，页码分页）。
+ * 与仓库组动态对齐：纸页容器包裹、骨架屏加载、200ms 搜索防抖与分页。
  */
 export default function RepositoryActivityList() {
   const t = useT()
@@ -32,18 +28,26 @@ export default function RepositoryActivityList() {
 
   const [category, setCategory] = useState<number>(ACTIVITY_CATEGORY.all)
   const [keywordInput, setKeywordInput] = useState('')
+  const debouncedInput = useDebouncedValue(keywordInput, 200)
   const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(1)
   const [items, setItems] = useState<ActivityItem[]>([])
   const [hasNext, setHasNext] = useState(false)
   const [loading, setLoading] = useState(false)
 
+  useEffect(() => {
+    const trimmed = debouncedInput.trim()
+    if (trimmed !== keyword) {
+      setKeyword(trimmed)
+      setPage(1)
+    }
+  }, [debouncedInput, keyword])
+
   const load = useCallback(() => {
     if (!summary) {
       return
     }
     setLoading(true)
-    // 多取一条用来精确判断"还有没有下一页"（返回条数 < pagesize 的老做法不精确）。
     fetchRepositoryActivities({
       repositoryKey: summary.id,
       category,
@@ -82,23 +86,30 @@ export default function RepositoryActivityList() {
         searchValue={keywordInput}
         onSearchChange={setKeywordInput}
         onSearchSubmit={() => {
-          setKeyword(keywordInput)
+          setKeyword(keywordInput.trim())
           setPage(1)
         }}
         searchPlaceholder={t('label.search')}
       />
 
-      {loading ? <Loading /> : null}
-      {!loading && items.length === 0 ? (
-        <EmptyState title={t('message._S_listEmpty', { s: t('label.activity_pl') })} />
-      ) : null}
-      <ActivityFeed
-        items={items}
-        memberNameOf={memberNameOf}
-        memberIconOf={(id) => config?.members.find((member) => member.id === id)?.icon ?? null}
-        groupNameOf={(id) => groups.find((group) => group.id === id)?.displayName ?? id ?? ''}
-        repositoryNameOf={(id) => repositories.find((repository) => repository.id === id)?.displayName ?? id ?? ''}
-      />
+      <div className="list-sheet">
+        {loading ? (
+          <ListSkeleton rows={5} />
+        ) : items.length === 0 ? (
+          <EmptyState title={t('message._S_listEmpty', { s: t('label.activity_pl') })} />
+        ) : (
+          <div className="activity-sheet">
+            <ActivityFeed
+              items={items}
+              memberNameOf={memberNameOf}
+              memberIconOf={(id) => config?.members.find((member) => member.id === id)?.icon ?? null}
+              groupNameOf={(id) => groups.find((group) => group.id === id)?.displayName ?? id ?? ''}
+              repositoryNameOf={(id) => repositories.find((repository) => repository.id === id)?.displayName ?? id ?? ''}
+            />
+          </div>
+        )}
+      </div>
+
       {items.length > 0 ? (
         <Pagination page={page} pageCount={page + (hasNext ? 1 : 0)} onChange={setPage} />
       ) : null}

@@ -94,10 +94,222 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ------------------------------ 文件浏览 ------------------------------ */
+/* ------------------------------ 文件浏览 & 分支选择器 ------------------------------ */
 
 .file-toolbar__search {
   width: calc(var(--sp-4) * 30);
+}
+
+@media (max-width: 767px) {
+  .file-toolbar__right,
+  .file-toolbar__search {
+    width: 100%;
+  }
+}
+
+.rev-select {
+  position: relative;
+  display: inline-flex;
+}
+
+.rev-popover {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  left: 0;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--sp-4) * 38);
+  max-width: calc(100vw - var(--sp-6) * 2);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet);
+  box-shadow: var(--shadow-3);
+}
+
+.rev-popover__search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-sheet-2);
+  color: var(--text-secondary);
+}
+
+.rev-popover__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fs-small);
+}
+
+.rev-popover__input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.rev-popover__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-sheet);
+}
+
+.rev-popover__tab {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: calc(var(--sp-4) * 4.5);
+  padding: 0 var(--sp-3);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.rev-popover__tab:hover {
+  color: var(--text-primary);
+}
+
+.rev-popover__tab--active {
+  color: var(--brand-text);
+  font-weight: var(--fw-semibold);
+}
+
+.rev-popover__tab--active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--brand);
+}
+
+.rev-popover__count {
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-full);
+  background: var(--bg-well);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rev-popover__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  max-height: calc(var(--sp-4) * 34);
+  overflow-y: auto;
+  padding: var(--sp-2);
+}
+
+.rev-popover__empty {
+  padding: var(--sp-6) var(--sp-4);
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+.rev-popover__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: var(--ctl-h);
+  padding: var(--sp-1) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rev-popover__item:hover {
+  background: var(--bg-hover);
+}
+
+.rev-popover__item--selected {
+  background: var(--bg-selected);
+  color: var(--brand-text);
+  font-weight: var(--fw-medium);
+}
+
+.rev-popover__check {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon);
+  color: var(--brand-text);
+}
+
+.rev-popover__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rev-popover__lock {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.rev-popover__foot {
+  padding: var(--sp-2) var(--sp-4);
+  border-top: 1px solid var(--line);
+  background: var(--bg-sheet-2);
+}
+
+.rev-popover__manage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--brand-text);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+
+.rev-popover__manage:hover {
+  text-decoration: underline;
+}
+
+.file-table-wrap {
+  border: 0;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+}
+
+.file-table__folder-icon {
+  color: var(--brand-text);
+}
+
+.file-table__file-icon {
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 767px) {
+  .file-table__commit-cell {
+    display: none;
+  }
+
+  .cf-table--file .file-table__name-cell {
+    width: 65%;
+  }
 }
 
 /* ------------------------------ 分支 / 标签行 ------------------------------ */
@@ -150,27 +362,38 @@
 /* ------------------------------ 文件查看器 ------------------------------ */
 
 .file-view__head {
+  position: sticky;
+  top: var(--layout-header);
+  z-index: var(--z-sticky);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
-  padding: var(--sp-4);
+  min-height: calc(var(--sp-4) * 6);
+  padding: var(--sp-3) var(--sp-5);
   border: 1px solid var(--line);
   border-radius: var(--r-md) var(--r-md) 0 0;
-  background: var(--bg-sheet);
+  background: var(--bg-sheet-2);
+}
+
+.file-view__head--static {
+  position: static;
 }
 
 .file-view__meta {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
   min-width: 0;
   color: var(--text-primary);
-  font-size: var(--fs-body);
+  font-size: var(--fs-small);
 }
 
 .file-view__path {
   overflow: hidden;
+  font-family: var(--font-mono);
+  font-weight: var(--fw-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -179,6 +402,7 @@
   flex: 0 0 auto;
   color: var(--text-secondary);
   font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .file-view__actions {
@@ -210,24 +434,26 @@
 
 .file-view__markdown {
   box-sizing: border-box;
-  min-width: calc(var(--sp-4) * 25);
-  max-width: calc(var(--sp-4) * 122);
+  max-width: var(--layout-prose-max);
   margin: 0 auto;
-  padding: calc(var(--sp-4) * 5);
+  padding: var(--sp-7);
 }
 
 /* blame 归属列表 */
 .blame-list {
   display: flex;
   flex-direction: column;
+  border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: var(--bg-sheet-2);
 }
 
 .blame-row {
   display: flex;
   align-items: center;
   gap: var(--sp-4);
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) var(--sp-5);
   border-bottom: 1px solid var(--line);
   color: var(--text-secondary);
   font-size: var(--fs-caption);
@@ -239,50 +465,230 @@
 
 .blame-row__lines {
   flex: 0 0 auto;
+  min-width: calc(var(--sp-4) * 9);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-/* ------------------------------ 空仓库引导 ------------------------------ */
+.blame-row__commit {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.blame-row__commit:hover {
+  color: var(--brand-text);
+}
+
+.blame-row__sha {
+  flex: 0 0 auto;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-well);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  text-decoration: none;
+}
+
+.blame-row__sha:hover {
+  color: var(--brand-text);
+}
+
+/* ------------------------------ 空仓库引导 & 提交详情卡 & 仓库内表单纸页 ------------------------------ */
+
+.repo-empty-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: var(--sp-7);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet);
+}
+
+.repo-empty-card__hero {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.repo-empty-card__tile {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--sp-4) * 5);
+  height: calc(var(--sp-4) * 5);
+  border-radius: var(--r-md);
+  background: var(--brand-subtle);
+  color: var(--brand-text);
+}
+
+.repo-empty-card__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.repo-empty-card__heading {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+}
+
+.repo-empty-card__sub {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+}
+
+.repo-empty-card__blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5);
+}
+
+@media (max-width: 991px) {
+  .repo-empty-card__blocks {
+    grid-template-columns: 1fr;
+  }
+}
 
 .repo-empty {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  padding: calc(var(--sp-4) * 3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md) var(--r-md) 0 0;
-  background: var(--bg-sheet);
-}
-
-.repo-empty--flush {
-  border-top: 0;
-  border-radius: 0 0 var(--r-md) var(--r-md);
+  gap: var(--sp-3);
 }
 
 .repo-empty__title {
   color: var(--text-primary);
-  font-size: var(--fs-h2);
-  font-weight: var(--fw-bold);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
 }
 
 .repo-empty__code {
   position: relative;
-  margin-top: var(--sp-4);
-  padding: calc(var(--sp-4) * 1.5);
+  flex: 1 1 auto;
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  background: var(--bg-sheet);
+  background: var(--bg-sheet-2);
 }
 
 .repo-empty__copy {
   position: absolute;
-  top: calc(var(--sp-4) * 1.5);
-  right: calc(var(--sp-4) * 1.5);
+  top: var(--sp-3);
+  right: var(--sp-3);
 }
 
 .repo-empty__line {
+  overflow-x: auto;
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
+  line-height: var(--lh-normal);
+}
+
+.commit-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet);
+}
+
+.commit-detail-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.commit-detail-card__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.commit-detail-card__subject {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--fs-h2);
+  font-weight: var(--theme-heading-weight);
+  line-height: var(--lh-snug);
+}
+
+.commit-detail-card__body {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-sm);
+  background: var(--bg-sheet-2);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-normal);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.commit-detail-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-small);
+}
+
+.commit-detail-card__author {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.commit-detail-card__author-name {
+  color: var(--text-primary);
+  font-weight: var(--fw-medium);
+}
+
+.commit-detail-card__sha-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.repo-form-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  width: 100%;
+  max-width: var(--dialog-max-w);
+  padding: var(--sp-7);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet);
+}
+
+.repo-form-sheet__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.repo-form-sheet__desc {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
 }
 
 /* ------------------------------ 提交详情的父提交 / 包含引用 ------------------------------ */

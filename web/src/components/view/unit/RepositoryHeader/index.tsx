@@ -124,7 +124,15 @@ export function RepositoryHeader({ config, user, forkSource, children }: Reposit
         </div>
       </div>
 
-      {cloneOpen ? <CloneBox user={user} groupName={config.group.name} repositoryName={config.repository.name} /> : null}
+      {cloneOpen ? (
+        <CloneBox
+          user={user}
+          groupName={config.group.name}
+          repositoryName={config.repository.name}
+          repositoryId={config.repository.id}
+          defaultRef={(config.branches?.length ?? 0) > 0 ? (config.repository.defaultBranch || config.branches[0].name) : null}
+        />
+      ) : null}
 
       {children}
     </div>

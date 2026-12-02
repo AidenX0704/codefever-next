@@ -1467,9 +1467,9 @@
 .ref-row {
   display: flex;
   align-items: center;
-  gap: var(--sp-5);
+  gap: var(--sp-4);
   min-height: var(--row-h);
-  padding: 0 var(--sp-7);
+  padding: var(--sp-2) var(--sp-6);
   border-bottom: 1px solid var(--line);
   font-size: var(--fs-small);
 }
@@ -1480,6 +1480,14 @@
 
 .ref-row:hover {
   background: var(--bg-hover);
+}
+
+.ref-row__lead {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
 }
 
 .ref-row__icon {
@@ -1493,7 +1501,7 @@
   flex: 0 1 auto;
   align-items: center;
   min-width: 0;
-  max-width: calc(var(--sp-4) * 30);
+  max-width: calc(var(--sp-4) * 28);
   overflow: hidden;
 }
 
@@ -1557,19 +1565,48 @@
 
 .ref-row__time {
   flex: 0 0 auto;
-  width: calc(var(--sp-4) * 22);
   color: var(--text-tertiary);
   font-size: var(--fs-caption);
+  white-space: nowrap;
 }
 
 .ref-row__hash {
   flex: 0 0 auto;
-  width: calc(var(--sp-4) * 10);
-  color: var(--text-tertiary);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-well);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-decoration: none;
+}
+
+.ref-row__hash:hover {
+  color: var(--brand-text);
+  text-decoration: none;
+}
+
+@media (max-width: 991px) {
+  .ref-row__commit,
+  .ref-row__updater-name {
+    display: none;
+  }
+
+  .ref-row__lead {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .ref-row {
+    flex-wrap: wrap;
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .ref-row__time {
+    display: none;
+  }
 }
 
 /* 成员行里的角色选择器：固定宽度，避免整行被下拉撑开 */

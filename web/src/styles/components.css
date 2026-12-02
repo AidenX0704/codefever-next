@@ -1608,10 +1608,19 @@ textarea.cf-field__input {
 .cf-clone-box {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
   padding: var(--sp-4);
+  border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--bg-subtle);
+  background: var(--bg-sheet-2);
+}
+
+.cf-clone-box__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
 }
 
 .cf-clone-box__segment {
@@ -1620,7 +1629,37 @@ textarea.cf-field__input {
   align-self: flex-start;
   padding: var(--sp-1);
   border-radius: var(--r-sm);
-  background: var(--bg-muted);
+  background: var(--bg-well);
+}
+
+.cf-clone-box__downloads {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.cf-clone-box__dl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: var(--ctl-h-sm);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-sheet);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.cf-clone-box__dl:hover {
+  background: var(--bg-hover);
+  color: var(--brand-text);
+  text-decoration: none;
 }
 
 .cf-clone-box__option {

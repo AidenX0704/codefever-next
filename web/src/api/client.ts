@@ -77,8 +77,18 @@ export function setLang(lang: string): void {
   }
 }
 
-/** 错误码 → 本地化文案；未知码回退到后端给的 message。 */
+/** 错误码 → 本地化文案；若后端附带 `>>> Extra:` 业务明细则优先展示明细，未知码回退到后端 message。 */
 export function errorMessage(code: number, fallback?: string): string {
+  if (fallback) {
+    const marker = ' >>> Extra: '
+    const idx = fallback.indexOf(marker)
+    if (idx >= 0) {
+      const detail = fallback.slice(idx + marker.length).trim()
+      if (detail) {
+        return detail
+      }
+    }
+  }
   const entry = ERROR_MESSAGES[code]
   if (!entry) {
     return fallback ?? '操作失败，请稍后再试'

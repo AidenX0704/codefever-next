@@ -13,6 +13,9 @@
 
 ### 新增
 
+- **管理后台旧版 CodeFever 数据导入（`/admin/import`）**：新增纯 Go 旧版数据解析与异步迁移引擎 `backend/internal/importer`（直接支持旧版 MariaDB 10.5+ 热备 `ib_logfile0` 物理 redo 日志恢复、正常停库后的 InnoDB `cc_*.ibd` 表空间直读以及 `.sql` 逻辑备份，零外部数据库依赖）与 6 个管理员端点（`/api/admin/importSessionCreate|importUploadChunk|importScan|importStart|importStatus|importCancel`）；前端管理侧栏新增「数据导入」入口，同时支持「浏览器选择本地备份文件夹（元数据秒扫 + 选中仓库与头像分片/合批上传）」与「服务端目录路径（只读免上传）」两种模式，提供冲突自动标注的预览勾选清单、幂等跳过已存在项并自动映射关联主键、实时上传与导入进度条、分类统计及执行日志，导入裸仓库后自动重建 `hooks -> ../../deploy/hooks` 软链并同步默认分支 `HEAD` 与 SSH `authorized_keys`。
+- **仓库内部完整导航闭环、可搜索分支/标签切换器与源码归档下载**：新增 `RepoSettingsLayout`（左 `200px` 粘性锚点导航面板 + 权限守卫），找回此前断链的「分支与保护规则（`settings/branch`）」「Webhook（`settings/webhook`）」「高级设置（`settings/advanced`）」入口，并在 `RepoTabs` 补齐「成员（`/members`）」「动态（`/activities`）」页签与设置权限显隐；抽取共用组件 `RevisionSelect`（支持实时搜索、「分支｜标签」分段切换、默认分支置顶与底部管理直达），在文件树与提交列表切换分支时保留当前子路径并提供缺失路径一键回退根目录引导；对接 `GET /api/repository/archive`，在仓库页头 `CloneBox` 与标签列表提供 `ZIP / TAR.GZ` 源码归档一键下载；`CodeViewer` / `ObjectViewer` 支持粘性实色文件头、总行数展示与点击行号生成 `#L12` 永久锚点高亮；非默认分支支持一键带入源分支发起合并请求。
+- **全局外壳多级面包屑、上下文快捷创建与全尺寸响应式抽屉**：新增 `web/src/helpers/breadcrumbs.ts`，将顶栏左侧静态分区词升级为可点击的多级上下文面包屑（支持仓库组、仓库文件树深层目录、提交详情、分支/标签、合并请求、个人设置与管理后台子页，小屏 `≤767px` 自动收口为「← 上级 / 当前页」）；顶栏 `+ 新建` 下拉菜单支持按当前所在仓库组或仓库动态注入「在当前组新建仓库/MR」「在当前仓库新建 MR/分支/标签」等上下文快捷入口；顶栏新增一键明暗主题切换按钮，头像菜单补齐账号姓名/邮箱摘要、首字母 `Avatar` 兜底、SSH 密钥入口与清晰分组分割线；平台侧栏补齐 `820–1199px` 自动收起图标栏与 `≤819px` 移动端侧滑抽屉（含遮罩、Esc 与切路由自动收起），主画布接入 `1680px` 最大版心居中收口。
 - **仓库列表服务端分页与重设计工作台**：新增 `GET /api/repository/page`（支持按仓库组、范围 `all|joined|created|starred`、关键字、排序与分页，并返回四范围计数）与 `GET /api/repository/checkName` / `GET /api/group/checkName`（失焦实时查重与保留字校验）。仓库页重设计为「4 格范围统计切换卡（Scope Deck）+ 无底边框悬浮工具条 + 列表/卡片双视图（`RepositoryRow` / `RepositoryCard`）」，补齐「已标星」范围、搜索防抖、仓库组过滤、多维排序、URL 状态同步、分页、骨架屏、一键复制克隆地址与 `⋯` 快捷操作菜单。
 - **新建仓库初始化能力与双栏创作台**：`POST /api/repository/create` 新增可选参数 `initReadme`、`defaultBranch`、`gitignore`（内置 Go / Node / Python / Java / Rust / C++ 模板），通过 `gitsvc.InitBareWithFiles` 自动创建初始提交并配置默认分支 `HEAD`；抽取共用组件 `RepositoryForm` 供新建仓库与 Fork 复用，并与新建仓库组统一采用「左表单 + 右实时卡片/Git 地址预览与指引」双栏创作台布局，支持可写仓库组权限过滤、智能 Slug 联动与字段级行内报错。
 - **仓库组空间工作台全面重设计**：仓库组列表改为「空间门户卡片网格（默认）｜紧凑列表行」双视图与胶囊范围切换，每张门户卡（`GroupCard`）展示组身份、3 列指标内嵌条、近期活跃仓库直达芯片与有效成员 `AvatarStack`；仓库组详情页（`GroupLayout`）重设计为「左 280px 粘性空间侧栏（身份、3 项读数、新建仓库主按钮、仓库/MR/成员/动态 + 常规设置/高级设置纵向导航、核心成员预览）+ 右宽敞主舞台」双栏布局；补齐个人/非空组删除阻断提示、`Confirm.requireInput` 路径确认与组动态分类搜索分页。
@@ -26,6 +29,9 @@
 
 ### 修复
 
+- **修复全局 `.settings-nav__item` 悬浮出现下划线及激活态悬浮变灰问题**：在 `web/src/styles/layout.css` 补全 `.settings-nav__item` 的 `:hover` / `:focus` / `:focus-visible` / `:active` 与 `.settings-nav__item--active:hover` 的 `text-decoration: none` 及激活高亮保持规则，确保个人设置与仓库设置侧栏导航交互一致。
+- **修复仓库子页多处导航高亮、缓存同步与样式错位缺陷**：修复进入单条提交详情 `/commit/:hash` 时 `RepoTabs` 误高亮「代码」而非「提交」及仓库名含 `.` 时正则未转义问题；移除 `CommitDetail` 在 `RepositoryLayout` 内重复渲染的第二个残缺 `.repo-head`，改为首行标题与多行提交正文分离的纸页卡；修复新建分支/标签未预选默认分支及创建后未调用 `refresh()` 导致分支下拉列表不更新的问题；补齐分支/标签列表写权限门控、纸页包裹与窄屏折行，修复空仓库引导（`RepositoryEmpty`）内外同白底无边界及内嵌设置页双重 padding 问题。
+- **修复全局侧栏与顶栏多处导航及适配缺陷**：修复点击左上角平台品牌标跳转已下线的 `/home` 导致 404 的问题（归位 `/repositories`）；修复 `820–1199px` 视口下 `--rail-current` 缩窄而 `.cf-rail` 仍保持 `224px` 导致悬浮侧栏遮盖主内容区左半侧 `152px` 的布局缺陷；修复访问管理后台子页时侧栏「管理后台」与当前子项同时高亮的问题；修复顶栏 `SquareIconButton` 提示气泡默认朝上（`placement="top"`）被浏览器视口顶边裁切不可见的问题；统一 `NotFound` 页面双语文案与权限无泄漏口径。
 - **修复仓库标星 100% 失败缺陷**：统一前后端参数为 `repositoryId`（后端同时兼容旧键 `repository`），并在 `AppDataProvider` 中同步星标状态，解决标星必报 `0x0201` 回滚及切页状态还原问题。
 - **修复仓库组动态 500 报错与越权读取漏洞**：`GET /api/group/activities` 补齐 `Guard.RequireGroup(..., UACRepoRead)` 权限校验，并将缺省 `keyword`/`page`/`pagesize` 收敛为默认值；前端 `fetchGroupActivities` 补传分页参数。
 - **修复新建仓库组删除默认名后反复自动回填 `root` 缺陷**：`NewGroup` 改用一次性 `prefilledRef` 守卫首次邮箱前缀预填逻辑，避免清空 `displayName` 后触发 `useEffect` 重新把 `root` 填回输入框。

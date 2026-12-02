@@ -1,24 +1,31 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 
-import { plMenuCollapse } from '@/config/icons'
+import { closeIcon, plMenuCollapse } from '@/config/icons'
 import { platformNavGroups } from '@/config/platformNav'
 import { useAppData } from '@/features/app-data/AppDataProvider'
+import { cn } from '@/helpers/cn'
 import { useT } from '@/i18n'
 import { Icon } from '@/components/unit/Icon'
 
 
 const RAIL_STORAGE_KEY = 'codefever.rail.collapsed'
 
+export interface PlatformSidebarProps {
+  /** ≤819px 抽屉模式下是否展开。 */
+  mobileOpen?: boolean
+  /** 关闭移动端侧滑抽屉。 */
+  onCloseMobile?: () => void
+}
+
 /**
- * 平台级侧栏（v5 DESIGN.md §4.1：悬浮玻璃面板）。
+ * 平台级侧栏（v5 DESIGN.md §4.1：悬浮玻璃面板 + 响应式三态）。
  *
- * - 悬浮：四周 12px 内距、16px 圆角、毛玻璃材质，压在顶栏之上；
- * - 导航激活 = 主题色浅底滑块 + 主题色图标文字（无边、无影、无竖条）；
- * - 折叠按钮在侧栏底部（v5 把折叠从右缘中部移到这里），收起后只留图标；
- * - 内容区偏移通过 `<html data-rail>` 联动 `--rail-current` 令牌。
+ * - ≥1200px：可手动展开（224px）或收起（72px），状态持久化至 localStorage；
+ * - 820–1199px：CSS 自动收起为 72px 图标栏，不遮挡主画布；
+ * - ≤819px：收进左侧抽屉，由顶栏汉堡按钮唤起，点击遮罩 / 导航项 / Esc 关闭。
  */
-export function PlatformSidebar() {
+export function PlatformSidebar({ mobileOpen = false, onCloseMobile }: PlatformSidebarProps) {
   const t = useT()
   const navigate = useNavigate()
   const location = useLocation()
@@ -50,47 +57,83 @@ export function PlatformSidebar() {
   }))
 
   return (
-    <aside className={collapsed ? 'cf-rail cf-rail--collapsed' : 'cf-rail'}>
-      <button type="button" className="cf-rail__brand" onClick={() => navigate('/home')}>
-        <span className="cf-rail__mark" aria-hidden="true">
-          <i /><i /><i /><i />
-        </span>
-        <span className="cf-rail__brand-name">CodeFever</span>
-      </button>
-
-      <nav className="cf-rail__nav">
-        {groups.map((group) => (
-          group.entries.length ? (
-            <div key={group.titleKey} className="cf-rail__group">
-              <div className="cf-rail__group-title">{t(group.titleKey)}</div>
-              {group.entries.map((entry) => {
-                const active = entry.active(location.pathname)
-                return (
-                  <NavLink
-                    key={entry.to}
-                    to={entry.to}
-                    className={active ? 'cf-rail__item cf-rail__item--active' : 'cf-rail__item'}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <Icon icon={entry.icon} size={18} />
-                    <span className="cf-rail__label">{t(entry.labelKey)}</span>
-                  </NavLink>
-                )
-              })}
-            </div>
-          ) : null
-        ))}
-      </nav>
-
-      <button
-        type="button"
-        className="cf-rail__collapse"
-        aria-label={collapsed ? t('nav.expandRail') : t('nav.collapseRail')}
-        onClick={() => setCollapsed((value) => !value)}
+    <>
+      {mobileOpen ? (
+        <div
+          className="cf-rail-backdrop"
+          aria-hidden="true"
+          onClick={onCloseMobile}
+        />
+      ) : null}
+      <aside
+        className={cn(
+          'cf-rail',
+          collapsed && 'cf-rail--collapsed',
+          mobileOpen && 'cf-rail--mobile-open',
+        )}
       >
-        <Icon icon={plMenuCollapse} size={16} className={collapsed ? 'cf-rail__collapse-icon--flip' : undefined} />
-        <span className="cf-rail__label">{t('nav.collapseRail')}</span>
-      </button>
-    </aside>
+        <div className="cf-rail__head">
+          <button
+            type="button"
+            className="cf-rail__brand"
+            onClick={() => {
+              onCloseMobile?.()
+              navigate('/repositories')
+            }}
+          >
+            <span className="cf-rail__mark" aria-hidden="true">
+              <i /><i /><i /><i />
+            </span>
+            <span className="cf-rail__brand-name">CodeFever</span>
+          </button>
+          <button
+            type="button"
+            className="cf-rail__mobile-close"
+            aria-label={t('nav.closeMenu')}
+            onClick={onCloseMobile}
+          >
+            <Icon icon={closeIcon} size={18} />
+          </button>
+        </div>
+
+        <nav className="cf-rail__nav">
+          {groups.map((group) =>
+            group.entries.length ? (
+              <div key={group.titleKey} className="cf-rail__group">
+                <div className="cf-rail__group-title">{t(group.titleKey)}</div>
+                {group.entries.map((entry) => {
+                  const active = entry.active(location.pathname)
+                  const label = t(entry.labelKey)
+                  return (
+                    <NavLink
+                      key={entry.to}
+                      to={entry.to}
+                      title={label}
+                      onClick={onCloseMobile}
+                      className={active ? 'cf-rail__item cf-rail__item--active' : 'cf-rail__item'}
+                      aria-current={active ? 'page' : undefined}
+                    >
+                      <Icon icon={entry.icon} size={18} />
+                      <span className="cf-rail__label">{label}</span>
+                    </NavLink>
+                  )
+                })}
+              </div>
+            ) : null,
+          )}
+        </nav>
+
+        <button
+          type="button"
+          className="cf-rail__collapse"
+          title={collapsed ? t('nav.expandRail') : t('nav.collapseRail')}
+          aria-label={collapsed ? t('nav.expandRail') : t('nav.collapseRail')}
+          onClick={() => setCollapsed((value) => !value)}
+        >
+          <Icon icon={plMenuCollapse} size={16} className={collapsed ? 'cf-rail__collapse-icon--flip' : undefined} />
+          <span className="cf-rail__label">{t('nav.collapseRail')}</span>
+        </button>
+      </aside>
+    </>
   )
 }

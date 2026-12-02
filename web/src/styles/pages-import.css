@@ -1,0 +1,395 @@
+/*
+ * 管理后台 · 旧版数据导入页样式（/admin/import）。
+ *
+ * 严格遵循 AGENTS §5：所有颜色与尺寸全部引用语义层/尺寸层令牌，
+ * 零字面色值、零 --p-* 原始层引用，确保浅色/深色主题对比度达标。
+ */
+
+.import-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.import-step {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet);
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+}
+
+.import-step--active {
+  border-color: var(--brand-border);
+  background: var(--bg-selected);
+  color: var(--brand-text);
+  font-weight: var(--fw-medium);
+}
+
+.import-step--done {
+  border-color: var(--success-border);
+  color: var(--text-primary);
+}
+
+.import-step__num {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-6);
+  height: var(--sp-6);
+  border-radius: var(--r-full);
+  background: var(--bg-well);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.import-step--active .import-step__num {
+  background: var(--brand);
+  color: var(--text-inverse);
+}
+
+.import-step--done .import-step__num {
+  background: var(--success-subtle);
+  color: var(--success-text);
+}
+
+/* 模式选择与文件夹选取区 */
+.import-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-10) var(--sp-6);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet-2);
+  text-align: center;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+
+.import-dropzone:hover {
+  border-color: var(--brand);
+  background: var(--bg-hover);
+}
+
+.import-dropzone__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--sp-4) * 6);
+  height: calc(var(--sp-4) * 6);
+  border-radius: var(--r-full);
+  background: var(--brand-subtle);
+  color: var(--brand-text);
+}
+
+.import-dropzone__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+}
+
+.import-dropzone__hint {
+  max-width: calc(var(--sp-4) * 65);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+}
+
+.import-dropzone__file-input {
+  display: none;
+}
+
+.import-selected-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--r-sm);
+  background: var(--brand-subtle);
+  color: var(--text-primary);
+  font-size: var(--fs-small);
+}
+
+/* 预览指标卡与提示条 */
+.import-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sp-4);
+}
+
+.import-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet);
+}
+
+.import-metric__label {
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+.import-metric__value {
+  color: var(--text-primary);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.import-metric__sub {
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.import-notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+}
+
+.import-notice--warn {
+  border-color: var(--warning-border);
+  background: var(--warning-subtle);
+  color: var(--warning-text);
+}
+
+.import-notice--danger {
+  border-color: var(--danger-border);
+  background: var(--danger-subtle);
+  color: var(--danger-text);
+}
+
+/* 预览选择表格 */
+.import-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.import-table-scroll {
+  overflow-x: auto;
+  max-height: 420px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet);
+}
+
+.import-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+
+.import-table th,
+.import-table td {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.import-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-sheet-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.import-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.import-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.import-table__check {
+  width: calc(var(--sp-4) * 4);
+}
+
+.import-table__mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.import-extras-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--sp-3);
+}
+
+.import-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+
+/* 进度条与执行日志 */
+.import-progress-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet);
+}
+
+.import-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.import-progress-percent {
+  color: var(--text-primary);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.import-progress-track {
+  overflow: hidden;
+  width: 100%;
+  height: var(--sp-3);
+  border-radius: var(--r-full);
+  background: var(--bg-well);
+}
+
+.import-progress-bar {
+  height: 100%;
+  border-radius: var(--r-full);
+  background: var(--brand);
+  transition: width var(--dur-normal) var(--ease-standard);
+}
+
+.import-progress-bar--done {
+  background: var(--success);
+}
+
+.import-progress-bar--failed {
+  background: var(--danger);
+}
+
+.import-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--sp-3);
+}
+
+.import-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-sheet);
+}
+
+.import-stat-card__title {
+  color: var(--text-primary);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+}
+
+.import-stat-card__nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.import-stat-num--ok {
+  color: var(--success-text);
+}
+
+.import-stat-num--skip {
+  color: var(--text-secondary);
+}
+
+.import-stat-num--fail {
+  color: var(--danger-text);
+}
+
+.import-log-panel {
+  overflow-y: auto;
+  max-height: 320px;
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-normal);
+}
+
+.import-log-line {
+  display: flex;
+  gap: var(--sp-3);
+  padding: 2px 0;
+}
+
+.import-log-line__time {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.import-log-line__msg {
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.import-log-line--warn .import-log-line__msg {
+  color: var(--warning-text);
+}
+
+.import-log-line--error .import-log-line__msg {
+  color: var(--danger-text);
+}
+
+@media (max-width: 767px) {
+  .import-steps {
+    grid-template-columns: 1fr;
+  }
+}

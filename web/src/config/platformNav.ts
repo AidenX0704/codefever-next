@@ -4,6 +4,7 @@ import {
   membersIcon,
   mergeRequestIcon,
   repositoryIcon,
+  uploadIcon,
 } from '@/config/icons'
 import type { IconComponent } from '@/config/icons'
 
@@ -67,10 +68,16 @@ export function platformNavGroups(): PlatformNavGroup[] {
     {
       titleKey: 'nav.admin',
       entries: [
-        { to: '/admin/dashboard', labelKey: 'nav.adminConsole', icon: adminIcon, active: under('/admin') },
+        {
+          to: '/admin/dashboard',
+          labelKey: 'nav.adminConsole',
+          icon: adminIcon,
+          active: (pathname) => pathname === '/admin' || under('/admin/dashboard')(pathname),
+        },
         { to: '/admin/users', labelKey: 'menu.user_pl', icon: membersIcon, active: under('/admin/users') },
         { to: '/admin/repositories', labelKey: 'label.repository_pl', icon: repositoryIcon, active: under('/admin/repositories') },
         { to: '/admin/groups', labelKey: 'label.group_pl', icon: groupIcon, active: under('/admin/groups') },
+        { to: '/admin/import', labelKey: 'nav.adminImport', icon: uploadIcon, active: under('/admin/import') },
       ],
     },
   ]
