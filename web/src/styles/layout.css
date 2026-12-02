@@ -707,8 +707,8 @@
 .repo-head {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
-  padding: var(--sp-6) var(--sp-6) 0;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-6) 0;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--bg-sheet);
@@ -731,10 +731,13 @@
   color: var(--text-tertiary);
   font-size: var(--fs-h2);
   font-weight: var(--fw-regular);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-standard);
 }
 
 .repo-head__group:hover {
   color: var(--brand-text);
+  text-decoration: none;
 }
 
 .repo-head__sep {
@@ -749,32 +752,28 @@
   white-space: nowrap;
 }
 
-.repo-head__desc {
-  margin: var(--sp-2) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--fs-body);
-  line-height: var(--lh-normal);
-}
-
-/* fork 来源行：GitHub 口径，置于标题上方的小字弱化行。 */
+/* fork 来源行：置于标题下方的小字弱化行，无下划线。 */
 .repo-head__fork {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  margin-bottom: var(--sp-1);
+  margin-top: var(--sp-1);
   color: var(--text-tertiary);
-  font-size: var(--fs-small);
+  font-size: var(--fs-caption);
 }
 
-.repo-head__fork a {
+.repo-head__fork-link {
   color: var(--text-secondary);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-standard);
 }
 
-.repo-head__fork a:hover {
+.repo-head__fork-link:hover {
   color: var(--brand-text);
+  text-decoration: none;
 }
 
-/* Fork 按钮内的计数芯片：与按钮文字之间用发丝线分隔（GitHub 口径）。 */
+/* 头部操作按钮内的计数芯片：与按钮文字之间用发丝线分隔（GitHub 口径）。 */
 .repo-head__count {
   display: inline-flex;
   align-items: center;
@@ -832,12 +831,19 @@
 }
 
 .breadcrumb__link {
-  color: var(--brand-text);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  color: var(--text-secondary);
   text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
 }
 
 .breadcrumb__link:hover {
-  text-decoration: underline;
+  background: var(--bg-hover);
+  color: var(--brand-text);
+  text-decoration: none;
 }
 
 .breadcrumb__sep {
@@ -1218,12 +1224,13 @@
 }
 
 /* Tabs 在页头纸页内：左右外扩到容器边缘（负 margin + 等值内边距复原对齐），
-   自身的下边线让位给容器 border（Tab 激活指示条恰好压住那条线）；小屏横向顺滑滚动。 */
+   顶部分隔线与页头主体自然分层，激活指示条贴齐 bottom: 0 避免被 overflow-x: auto 裁切。 */
 .repo-head .repo-tabs {
   overflow-x: auto;
   scrollbar-width: none;
   margin: 0 calc(-1 * var(--sp-6));
   padding: 0 var(--sp-6);
+  border-top: 1px solid var(--line);
   border-bottom: 0;
 }
 
@@ -1242,6 +1249,10 @@
 
 .repo-head .repo-tabs .cf-tab:hover {
   text-decoration: none;
+}
+
+.repo-head .repo-tabs .cf-tab--active::after {
+  bottom: 0;
 }
 
 /* ------------------------------ v5 §6 G11 设置页（左锚点导航 200） ------------------------------ */

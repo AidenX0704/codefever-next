@@ -7,7 +7,7 @@ import { CodeViewer } from '@/components/unit/CodeViewer'
 import { CopyButton } from '@/components/unit/CopyButton'
 import { FormattedTime } from '@/components/unit/FormattedTime'
 import { Icon } from '@/components/unit/Icon'
-import { psFile } from '@/config/icons'
+import { psFile, readmeIcon } from '@/config/icons'
 import { formatBytes } from '@/helpers/format'
 import { useT } from '@/i18n'
 
@@ -115,7 +115,7 @@ export function ObjectViewer({
     <div className={readmeMode ? 'file-view file-view--readme' : 'file-view'}>
       <div className={readmeMode ? 'file-view__head file-view__head--static' : 'file-view__head'}>
         <div className="file-view__meta">
-          <Icon icon={psFile} size={16} />
+          <Icon icon={readmeMode ? readmeIcon : psFile} size={16} className="file-view__icon" />
           <span className="file-view__path">{path}</span>
           {!readmeMode ? (
             <span className="file-view__size">

@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 
 import { cn } from '@/helpers/cn'
 
@@ -7,6 +7,7 @@ export type ButtonVariant = 'contained' | 'outlined' | 'text' | 'link'
 export type ButtonTone = 'primary' | 'danger'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  ref?: Ref<HTMLButtonElement>
   /** 视觉变体；默认 `text`（与旧 MUI Button 的默认值一致 —— 实心按钮必须显式声明）。 */
   variant?: ButtonVariant
   /** 语义色：危险操作走 `danger`。 */

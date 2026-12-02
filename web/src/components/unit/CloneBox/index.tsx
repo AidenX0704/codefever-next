@@ -5,7 +5,12 @@ import type { CurrentUser } from '@/api/types'
 import { CopyButton } from '@/components/unit/CopyButton'
 import { Icon } from '@/components/unit/Icon'
 import { downloadIcon } from '@/config/icons'
-import { cloneUrls } from '@/helpers/cloneUrl'
+import {
+  cloneUrls,
+  getPreferredCloneProtocol,
+  setPreferredCloneProtocol,
+  type CloneProtocol,
+} from '@/helpers/cloneUrl'
 import { cn } from '@/helpers/cn'
 import { useT } from '@/i18n'
 
@@ -23,7 +28,7 @@ export interface CloneBoxProps {
 /**
  * 克隆与源码下载组件（DESIGN.md §6.12 / §7.4）。
  *
- * Segmented 切换 `SSH | HTTPS`，下方等宽只读输入 + 复制按钮；
+ * Segmented 切换 `HTTPS | SSH`（自动读写用户协议偏好），下方等宽只读输入 + 复制按钮；
  * 非空仓库同时提供 ZIP / TAR.GZ 归档下载入口。
  */
 export function CloneBox({
@@ -35,26 +40,37 @@ export function CloneBox({
   className,
 }: CloneBoxProps) {
   const t = useT()
-  const [protocol, setProtocol] = useState<'ssh' | 'https'>('ssh')
   const urls = cloneUrls(user, groupName, repositoryName)
-  const value = protocol === 'ssh' ? urls.ssh : urls.https
+  const [protocol, setProtocol] = useState<CloneProtocol>(() => {
+    const preferred = getPreferredCloneProtocol()
+    return preferred === 'ssh' && urls.ssh ? 'ssh' : 'https'
+  })
+  const activeProtocol: CloneProtocol = protocol === 'ssh' && urls.ssh ? 'ssh' : 'https'
+  const value = activeProtocol === 'ssh' ? urls.ssh : urls.https
+
+  const handleSelectProtocol = (next: CloneProtocol) => {
+    setProtocol(next)
+    setPreferredCloneProtocol(next)
+  }
 
   return (
     <div className={cn('cf-clone-box', className)}>
       <div className="cf-clone-box__top">
         <div className="cf-clone-box__segment" role="tablist" aria-label={t('label.clone')}>
-          {(['ssh', 'https'] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={protocol === item}
-              className={cn('cf-clone-box__option', protocol === item && 'cf-clone-box__option--active')}
-              onClick={() => setProtocol(item)}
-            >
-              {item.toUpperCase()}
-            </button>
-          ))}
+          {(['https', 'ssh'] as const)
+            .filter((item) => (item === 'ssh' ? Boolean(urls.ssh) : true))
+            .map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                aria-selected={activeProtocol === item}
+                className={cn('cf-clone-box__option', activeProtocol === item && 'cf-clone-box__option--active')}
+                onClick={() => handleSelectProtocol(item)}
+              >
+                {item.toUpperCase()}
+              </button>
+            ))}
         </div>
 
         {repositoryId && defaultRef ? (
