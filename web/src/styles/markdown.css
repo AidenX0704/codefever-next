@@ -1,0 +1,814 @@
+/*
+ * CodeFever Next —— GitHub Primer 风格 Markdown / README 排版样式表。
+ *
+ * 取代历史 vendored 的 github-markdown-css v4.0.0（markdown-body.css + markdown-body.dark.css），
+ * 消除三层覆盖特异性冲突、暗色表格发黑/代码变粉与 `word-wrap: break-all` 截词缺陷。
+ *
+ * 约定（AGENTS §5）：
+ *   - 全部色值取自 `theme/theme.css` 语义层（浅色/深色自动切换，零硬编码、零 `--p-*`）；
+ *   - 组件内部尺寸量集中在顶部组件令牌块；
+ *   - 排版比例对齐 GitHub Primer Markdown（16px 基准字号、1.6 舒适行高、清晰标题阶梯、
+ *     单层清爽代码块配悬浮复制钮、自然宽度表格配横向滚动、极简左竖线 GitHub Alerts）。
+ */
+
+.markdown-body {
+  /* 组件内部排版令牌 */
+  --md-fs: var(--fs-h3);          /* 16px：对齐 GitHub README 正文字号 */
+  --md-lh: 1.65;                  /* 兼顾中英文混排的舒适行高 */
+  --md-gap: var(--sp-6);          /* 16px：段落与块级元素标准下距 */
+  --md-heading-top: var(--sp-8);  /* 24px：标题标准上距 */
+  --md-radius: var(--r-sm);       /* 8px：代码块/卡片圆角 */
+  --md-radius-sm: var(--sp-3);    /* 6px：行内代码/按键圆角 */
+  --md-border-accent: 3px;        /* 引用与 Alert 左侧强调条宽度 */
+
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--md-fs);
+  font-weight: var(--theme-body-weight);
+  line-height: var(--md-lh);
+  overflow-wrap: break-word;
+  word-break: normal;
+  -webkit-text-size-adjust: 100%;
+}
+
+.markdown-body::before,
+.markdown-body::after {
+  display: table;
+  content: "";
+}
+
+.markdown-body::after {
+  clear: both;
+}
+
+.markdown-body > :first-child,
+.markdown-body > div:first-child > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* ------------------------------ 标题体系与锚点 ------------------------------ */
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  margin-top: var(--md-heading-top);
+  margin-bottom: var(--md-gap);
+  color: var(--text-primary);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+.markdown-body h1 {
+  font-size: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--line);
+}
+
+.markdown-body h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--line);
+}
+
+.markdown-body h3 {
+  font-size: 1.25em;
+}
+
+.markdown-body h4 {
+  font-size: 1em;
+}
+
+.markdown-body h5 {
+  font-size: 0.875em;
+}
+
+.markdown-body h6 {
+  font-size: 0.85em;
+  color: var(--text-secondary);
+}
+
+.markdown-body h1 code,
+.markdown-body h2 code,
+.markdown-body h3 code,
+.markdown-body h4 code,
+.markdown-body h5 code,
+.markdown-body h6 code {
+  font-size: 0.85em;
+  font-weight: var(--fw-medium);
+}
+
+.markdown-body .cf-md-heading {
+  position: relative;
+  scroll-margin-top: calc(var(--layout-header) + var(--sp-6));
+}
+
+.markdown-body .cf-md-anchor {
+  position: absolute;
+  left: calc(var(--sp-8) * -1);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-7);
+  height: var(--sp-7);
+  border-radius: var(--sp-2);
+  color: var(--text-tertiary);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+
+.markdown-body .cf-md-heading:hover .cf-md-anchor,
+.markdown-body .cf-md-anchor:focus-visible {
+  opacity: 1;
+}
+
+.markdown-body .cf-md-anchor:hover {
+  color: var(--brand-text);
+  text-decoration: none;
+}
+
+@media (max-width: 767px) {
+  .markdown-body .cf-md-anchor {
+    position: static;
+    transform: none;
+    margin-right: var(--sp-2);
+    vertical-align: middle;
+  }
+}
+
+/* ------------------------------ 段落、链接、内联语义 ------------------------------ */
+
+.markdown-body p,
+.markdown-body blockquote,
+.markdown-body ul,
+.markdown-body ol,
+.markdown-body dl,
+.markdown-body details,
+.markdown-body figure {
+  margin-top: 0;
+  margin-bottom: var(--md-gap);
+}
+
+.markdown-body a {
+  color: var(--brand-text);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.markdown-body a:hover {
+  text-decoration: underline;
+}
+
+.markdown-body a:has(img):hover {
+  text-decoration: none;
+}
+
+.markdown-body a:not([href]) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.markdown-body strong,
+.markdown-body b {
+  font-weight: var(--fw-semibold);
+}
+
+.markdown-body hr {
+  height: var(--sp-2);
+  margin: var(--sp-8) 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sp-1);
+  background-color: var(--line);
+}
+
+/* 行内代码：使用 --bg-muted 保证浅/深纸页上都有柔和清晰的底色边界 */
+.markdown-body :not(pre) > code,
+.markdown-body tt {
+  padding: 0.2em 0.42em;
+  margin: 0;
+  border-radius: var(--md-radius-sm);
+  background-color: var(--bg-muted);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 85%;
+  white-space: break-spaces;
+}
+
+.markdown-body a > code {
+  color: inherit;
+}
+
+.markdown-body kbd {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--text-primary);
+  vertical-align: middle;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--md-radius-sm);
+  box-shadow: inset 0 -1px 0 var(--line-strong);
+}
+
+.markdown-body mark {
+  padding: 0.1em 0.3em;
+  border-radius: var(--sp-2);
+  background-color: var(--warning-subtle);
+  color: var(--text-primary);
+}
+
+.markdown-body del,
+.markdown-body s {
+  color: var(--text-secondary);
+}
+
+.markdown-body ins,
+.markdown-body u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-body abbr[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+.markdown-body small {
+  font-size: 87.5%;
+}
+
+.markdown-body sub,
+.markdown-body sup {
+  position: relative;
+  font-size: 75%;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+.markdown-body sup {
+  top: -0.45em;
+}
+
+.markdown-body sub {
+  bottom: -0.25em;
+}
+
+/* ------------------------------ 列表与任务列表 ------------------------------ */
+
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 2em;
+}
+
+.markdown-body ul {
+  list-style-type: disc;
+}
+
+.markdown-body ul ul {
+  list-style-type: circle;
+}
+
+.markdown-body ul ul ul {
+  list-style-type: square;
+}
+
+.markdown-body ol {
+  list-style-type: decimal;
+}
+
+.markdown-body ol ol,
+.markdown-body ul ol {
+  list-style-type: lower-roman;
+}
+
+.markdown-body ol ol ol,
+.markdown-body ol ul ol,
+.markdown-body ul ol ol,
+.markdown-body ul ul ol {
+  list-style-type: lower-alpha;
+}
+
+.markdown-body ul ul,
+.markdown-body ul ol,
+.markdown-body ol ol,
+.markdown-body ol ul {
+  margin-top: var(--sp-2);
+  margin-bottom: 0;
+}
+
+.markdown-body li {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.markdown-body li + li {
+  margin-top: 0.3em;
+}
+
+.markdown-body li > p {
+  margin-top: 0;
+  margin-bottom: var(--sp-4);
+}
+
+.markdown-body li > p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body ul.contains-task-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.markdown-body ul.contains-task-list ul.contains-task-list {
+  padding-left: 1.5em;
+}
+
+.markdown-body li.task-list-item {
+  list-style-type: none;
+}
+
+.markdown-body li.task-list-item > input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0 var(--sp-4) 0.15em 0;
+  vertical-align: middle;
+  accent-color: var(--brand);
+  cursor: default;
+}
+
+.markdown-body dl {
+  padding: 0;
+}
+
+.markdown-body dl dt {
+  margin-top: var(--md-gap);
+  padding: 0;
+  font-size: 1em;
+  font-weight: var(--fw-semibold);
+}
+
+.markdown-body dl dd {
+  margin: var(--sp-2) 0 var(--md-gap);
+  padding: 0 var(--sp-6);
+  color: var(--text-secondary);
+}
+
+/* ------------------------------ 引用块 ------------------------------ */
+
+.markdown-body blockquote {
+  padding: 0 1em;
+  color: var(--text-secondary);
+  border-left: var(--md-border-accent) solid var(--line-strong);
+}
+
+.markdown-body blockquote > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* ------------------------------ GitHub Alerts（原汁原味 Primer 风格） ------------------------------ */
+
+.markdown-body .cf-md-alert {
+  margin: 0 0 var(--md-gap);
+  padding: var(--sp-3) var(--sp-6);
+  border-left: var(--md-border-accent) solid var(--line-strong);
+  color: var(--text-primary);
+}
+
+.markdown-body .cf-md-alert__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+.markdown-body .cf-md-alert__body > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body .cf-md-alert__body > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body .cf-md-alert--note {
+  border-left-color: var(--brand);
+}
+
+.markdown-body .cf-md-alert--note .cf-md-alert__title {
+  color: var(--brand-text);
+}
+
+.markdown-body .cf-md-alert--tip {
+  border-left-color: var(--success);
+}
+
+.markdown-body .cf-md-alert--tip .cf-md-alert__title {
+  color: var(--success-text);
+}
+
+.markdown-body .cf-md-alert--important {
+  border-left-color: var(--purple);
+}
+
+.markdown-body .cf-md-alert--important .cf-md-alert__title {
+  color: var(--purple-text);
+}
+
+.markdown-body .cf-md-alert--warning {
+  border-left-color: var(--warning);
+}
+
+.markdown-body .cf-md-alert--warning .cf-md-alert__title {
+  color: var(--warning-text);
+}
+
+.markdown-body .cf-md-alert--caution {
+  border-left-color: var(--danger);
+}
+
+.markdown-body .cf-md-alert--caution .cf-md-alert__title {
+  color: var(--danger-text);
+}
+
+/* ------------------------------ 表格（GitHub 自然宽度 + 宽表滚动） ------------------------------ */
+
+.markdown-body .cf-md-table-wrap {
+  display: block;
+  width: 100%;
+  margin: 0 0 var(--md-gap);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.markdown-body .cf-md-table-wrap > table,
+.markdown-body table {
+  border-spacing: 0;
+  border-collapse: collapse;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-normal);
+}
+
+.markdown-body table th,
+.markdown-body table td {
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.markdown-body table th {
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+  background-color: var(--bg-sheet);
+  border-bottom-color: var(--line-strong);
+}
+
+.markdown-body table td {
+  color: var(--text-primary);
+}
+
+.markdown-body table tbody tr {
+  background-color: var(--bg-sheet);
+}
+
+.markdown-body table tbody tr:nth-child(2n) {
+  background-color: var(--bg-subtle);
+}
+
+/* ------------------------------ 代码块（GitHub 清爽单层 + 悬浮复制钮） ------------------------------ */
+
+.markdown-body .cf-md-code {
+  position: relative;
+  margin: 0 0 var(--md-gap);
+  border: 1px solid var(--code-border);
+  border-radius: var(--md-radius);
+  background-color: var(--code-bg);
+}
+
+.markdown-body .cf-md-code__actions {
+  position: absolute;
+  top: var(--sp-4);
+  right: var(--sp-4);
+  z-index: var(--z-raised);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.markdown-body .cf-md-code__lang {
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+  user-select: none;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.markdown-body .cf-md-code__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--md-radius-sm);
+  background-color: var(--bg-sheet);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-1);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
+}
+
+.markdown-body .cf-md-code:hover .cf-md-code__copy,
+.markdown-body .cf-md-code:focus-within .cf-md-code__copy {
+  opacity: 1;
+}
+
+.markdown-body .cf-md-code__copy:hover {
+  color: var(--text-primary);
+  border-color: var(--line-strong);
+  background-color: var(--bg-hover);
+}
+
+/* 触屏设备无 hover，保持复制按钮始终可见 */
+@media (hover: none) {
+  .markdown-body .cf-md-code__copy {
+    opacity: 1;
+  }
+}
+
+.markdown-body .cf-md-code__pre {
+  margin: 0;
+  padding: var(--sp-6) var(--sp-11) var(--sp-6) var(--sp-6);
+  border: 0;
+  border-radius: var(--md-radius);
+  background-color: var(--code-bg);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 85%;
+  line-height: 1.5;
+  tab-size: 4;
+}
+
+.markdown-body .cf-md-code__pre::before,
+.markdown-body .cf-md-code__pre::after {
+  display: none;
+}
+
+.markdown-body .cf-md-code__content {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-variant-ligatures: none;
+  color: var(--text-primary);
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* Prism 语法高亮：统一映射到主题 --tok-* 语义色板，彻底覆盖 prism-coy.css 残留底色 */
+.markdown-body .cf-md-code .token {
+  background: transparent;
+}
+
+.markdown-body .cf-md-code .token.comment,
+.markdown-body .cf-md-code .token.block-comment,
+.markdown-body .cf-md-code .token.prolog,
+.markdown-body .cf-md-code .token.doctype,
+.markdown-body .cf-md-code .token.cdata {
+  color: var(--tok-com);
+}
+
+.markdown-body .cf-md-code .token.punctuation,
+.markdown-body .cf-md-code .token.operator {
+  color: var(--tok-punct);
+}
+
+.markdown-body .cf-md-code .token.keyword,
+.markdown-body .cf-md-code .token.atrule,
+.markdown-body .cf-md-code .token.important,
+.markdown-body .cf-md-code .token.selector {
+  color: var(--tok-kw);
+}
+
+.markdown-body .cf-md-code .token.string,
+.markdown-body .cf-md-code .token.char,
+.markdown-body .cf-md-code .token.attr-value,
+.markdown-body .cf-md-code .token.regex,
+.markdown-body .cf-md-code .token.inserted {
+  color: var(--tok-str);
+}
+
+.markdown-body .cf-md-code .token.number,
+.markdown-body .cf-md-code .token.boolean,
+.markdown-body .cf-md-code .token.constant,
+.markdown-body .cf-md-code .token.symbol {
+  color: var(--tok-num);
+}
+
+.markdown-body .cf-md-code .token.function,
+.markdown-body .cf-md-code .token.function-name,
+.markdown-body .cf-md-code .token.attr-name,
+.markdown-body .cf-md-code .token.builtin {
+  color: var(--tok-fn);
+}
+
+.markdown-body .cf-md-code .token.class-name,
+.markdown-body .cf-md-code .token.tag,
+.markdown-body .cf-md-code .token.namespace {
+  color: var(--tok-type);
+}
+
+.markdown-body .cf-md-code .token.variable,
+.markdown-body .cf-md-code .token.property,
+.markdown-body .cf-md-code .token.entity,
+.markdown-body .cf-md-code .token.url,
+.markdown-body .cf-md-code .token.deleted {
+  color: var(--tok-var);
+}
+
+/* ------------------------------ HTML 排版、图片、媒体、折叠面板 ------------------------------ */
+
+.markdown-body center,
+.markdown-body [align="center"] {
+  text-align: center;
+}
+
+/* 即使处于居中容器内，代码块、列表、引用与提示块内部正文也保持左对齐以保证可读性 */
+.markdown-body center .cf-md-code,
+.markdown-body [align="center"] .cf-md-code,
+.markdown-body center .cf-md-alert,
+.markdown-body [align="center"] .cf-md-alert,
+.markdown-body center blockquote,
+.markdown-body [align="center"] blockquote,
+.markdown-body center ul,
+.markdown-body [align="center"] ul,
+.markdown-body center ol,
+.markdown-body [align="center"] ol {
+  text-align: left;
+}
+
+.markdown-body [align="right"] {
+  text-align: right;
+}
+
+.markdown-body [align="left"] {
+  text-align: left;
+}
+
+.markdown-body center .cf-md-table-wrap > table,
+.markdown-body [align="center"] .cf-md-table-wrap > table,
+.markdown-body center table,
+.markdown-body [align="center"] table {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  border-style: none;
+  vertical-align: middle;
+  background-color: transparent;
+}
+
+.markdown-body img[align="right"] {
+  padding-left: var(--sp-7);
+}
+
+.markdown-body img[align="left"] {
+  padding-right: var(--sp-7);
+}
+
+/* 连续徽标链接并排与换行时留出轻盈呼吸感 */
+.markdown-body a:has(> img) {
+  display: inline-block;
+  margin-top: var(--sp-1);
+  margin-bottom: var(--sp-1);
+}
+
+.markdown-body a:has(> img) + a:has(> img) {
+  margin-left: var(--sp-2);
+}
+
+/* GitHub 主题条件图片（#gh-dark-mode-only / #gh-light-mode-only） */
+:root:not([data-theme="dark"]) .markdown-body img.cf-md-only-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .markdown-body img.cf-md-only-light {
+  display: none;
+}
+
+.markdown-body picture {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.markdown-body video,
+.markdown-body audio {
+  display: block;
+  max-width: 100%;
+  margin: var(--md-gap) 0;
+  border-radius: var(--md-radius);
+}
+
+.markdown-body figcaption {
+  margin-top: var(--sp-3);
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+/* 折叠面板：清爽不套厚重灰底盒，保证内部嵌套表格与代码块层次分明 */
+.markdown-body details {
+  display: block;
+}
+
+.markdown-body details > summary {
+  display: list-item;
+  cursor: pointer;
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  padding: var(--sp-2) 0;
+  user-select: none;
+}
+
+.markdown-body details > summary:hover {
+  color: var(--brand-text);
+}
+
+.markdown-body details[open] > summary {
+  margin-bottom: var(--sp-4);
+}
+
+.markdown-body details[open] > :not(summary) {
+  margin-left: var(--sp-5);
+}
+
+/* ------------------------------ 脚注与数学公式 ------------------------------ */
+
+.markdown-body section.footnotes {
+  margin-top: var(--sp-9);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+}
+
+.markdown-body section.footnotes ol {
+  padding-left: var(--sp-7);
+}
+
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.markdown-body .katex-display {
+  margin: var(--md-gap) 0;
+  padding: var(--sp-2) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.markdown-body .katex {
+  color: var(--text-primary);
+}

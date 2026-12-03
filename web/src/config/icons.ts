@@ -38,7 +38,10 @@ import {
   GitMerge,
   GitPullRequest,
   Globe,
+  Info,
   Key,
+  Lightbulb,
+  LinkSimple,
   List,
   Lock,
   MagnifyingGlass,
@@ -58,7 +61,9 @@ import {
   UploadSimple,
   User,
   Users,
+  Warning,
   WarningCircle,
+  WarningOctagon,
   Wrench,
   X,
 } from '@phosphor-icons/react'
@@ -85,7 +90,12 @@ export {
   Wrench as adminIcon, // 管理后台
   Gauge as meterIcon, // 资源计量
   CheckCircle as checkCircleIcon,
+  Info as infoIcon,
+  Lightbulb as tipIcon,
+  LinkSimple as anchorLinkIcon,
+  Warning as warningIcon,
   WarningCircle as warningCircleIcon,
+  WarningOctagon as cautionIcon,
   GitFork as forkIcon, // 复刻
   Lock as lockIcon, // 私有
   ArrowLeft as arrowLeftIcon,

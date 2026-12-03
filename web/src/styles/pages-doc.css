@@ -83,10 +83,18 @@
 .doc-content {
   flex: 1 1 auto;
   min-width: 0;
+  padding: var(--sp-9) calc(var(--sp-9) + var(--sp-2));
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-sheet);
 }
 
 @media (max-width: 960px) {
   .doc-menu {
     display: none;
+  }
+
+  .doc-content {
+    padding: var(--sp-6) var(--sp-5);
   }
 }

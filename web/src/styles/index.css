@@ -11,6 +11,7 @@
 @import '../theme/theme.css';
 @import './global.css';
 @import './components.css';
+@import './markdown.css';
 @import './layout.css';
 @import './pages-list.css';
 @import './pages-commit-row.css';
@@ -23,5 +24,3 @@
 @import './pages-auth.css';
 @import './pages-doc.css';
 @import './pages-import.css';
-@import './markdown-body.css';
-@import './markdown-body.dark.css';

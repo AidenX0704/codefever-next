@@ -733,9 +733,20 @@
 
 .file-view__markdown {
   box-sizing: border-box;
-  max-width: var(--layout-prose-max);
+  max-width: 1012px;
   margin: 0 auto;
-  padding: var(--sp-7);
+  padding: var(--sp-9) calc(var(--sp-9) + var(--sp-2));
+}
+
+.file-view--readme .file-view__markdown {
+  max-width: none;
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .file-view__markdown {
+    padding: var(--sp-6) var(--sp-5);
+  }
 }
 
 /* blame 归属列表 */
@@ -1247,29 +1258,9 @@
   border-bottom: 0;
 }
 
-/* README 纸页：修正第三方 markdown-body.css 徽标图片悬停下划线与标题分隔线。 */
 .file-view__icon {
   flex: 0 0 auto;
   color: var(--text-secondary);
-}
-
-.file-view--readme .markdown-body h1,
-.file-view--readme .markdown-body h2 {
-  border-bottom-color: var(--line);
-}
-
-.file-view--readme .markdown-body a {
-  color: var(--brand-text);
-  text-decoration: none;
-}
-
-.file-view--readme .markdown-body a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.file-view--readme .markdown-body a:has(img):hover {
-  text-decoration: none;
 }
 
 /* ------------------------------ 右侧「关于」吸顶纸页 ------------------------------ */

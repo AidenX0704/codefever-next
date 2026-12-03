@@ -360,6 +360,13 @@ export const supplement = {
     'adminImport.catSSHKeys': 'SSH 公钥',
     'adminImport.catAvatars': '头像文件',
     'adminImport.noDbFound': '所选文件夹内未检测到 db/codefever_community/*.ibd、db/ib_logfile0 或 .sql 文件',
+    // Markdown / README 渲染增强
+    'markdown.alertNote': '备注',
+    'markdown.alertTip': '提示',
+    'markdown.alertImportant': '重要',
+    'markdown.alertWarning': '警告',
+    'markdown.alertCaution': '注意',
+    'markdown.anchorLink': '跳转到该小节',
   },
   'en-us': {
     'label.search': 'Search',
@@ -699,5 +706,12 @@ export const supplement = {
     'adminImport.catSSHKeys': 'SSH keys',
     'adminImport.catAvatars': 'Avatars',
     'adminImport.noDbFound': 'No db/codefever_community/*.ibd, db/ib_logfile0, or .sql files were found in the selected folder.',
+    // Markdown / README rendering
+    'markdown.alertNote': 'Note',
+    'markdown.alertTip': 'Tip',
+    'markdown.alertImportant': 'Important',
+    'markdown.alertWarning': 'Warning',
+    'markdown.alertCaution': 'Caution',
+    'markdown.anchorLink': 'Link to this section',
   },
 } as const

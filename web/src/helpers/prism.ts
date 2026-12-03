@@ -59,9 +59,103 @@ import 'prismjs/components/prism-coffeescript'
 
 import { languageForPath } from '@/config/languages'
 
+/** Markdown 代码块常见语言别名 → 已注册的 Prism 语言 id。 */
+const FENCE_LANGUAGE_ALIASES: Record<string, string> = {
+  sh: 'bash',
+  shell: 'bash',
+  zsh: 'bash',
+  console: 'bash',
+  terminal: 'bash',
+  yml: 'yaml',
+  js: 'javascript',
+  mjs: 'javascript',
+  cjs: 'javascript',
+  ts: 'typescript',
+  mts: 'typescript',
+  cts: 'typescript',
+  py: 'python',
+  python3: 'python',
+  golang: 'go',
+  rb: 'ruby',
+  rs: 'rust',
+  md: 'markdown',
+  html: 'markup',
+  htm: 'markup',
+  xml: 'markup',
+  svg: 'markup',
+  vue: 'markup',
+  cs: 'csharp',
+  'c#': 'csharp',
+  'c++': 'cpp',
+  cc: 'cpp',
+  cxx: 'cpp',
+  hpp: 'cpp',
+  hh: 'cpp',
+  h: 'c',
+  kt: 'kotlin',
+  kts: 'kotlin',
+  ps: 'powershell',
+  ps1: 'powershell',
+  pwsh: 'powershell',
+  objc: 'objectivec',
+  'objective-c': 'objectivec',
+  bat: 'batch',
+  cmd: 'batch',
+  clj: 'clojure',
+  coffee: 'coffeescript',
+  pl: 'perl',
+  pas: 'pascal',
+  vb: 'vbnet',
+  jsonc: 'json',
+  json5: 'json',
+  toml: 'ini',
+  conf: 'ini',
+  cfg: 'ini',
+  env: 'ini',
+  dotenv: 'ini',
+  properties: 'ini',
+  mysql: 'sql',
+  pgsql: 'sql',
+  postgres: 'sql',
+  postgresql: 'sql',
+  sqlite: 'sql',
+  patch: 'diff',
+}
+
+/** 显式声明为纯文本的代码块语言，不做语法染色。 */
+const PLAIN_TEXT_LANGUAGES = new Set(['text', 'txt', 'plain', 'plaintext', 'nohighlight', 'none'])
+
 /** 高亮结果缓存（与旧版同样的上界 8，避免长时间浏览后无限增长）。 */
 const CACHE_MAX = 8
 const cache = new Map<string, string[]>()
+
+/**
+ * 解析 Markdown 代码块语言标签，返回可用的 Prism 语言 id；
+ * 未识别或纯文本返回 `undefined`（由调用方原样安全展示）。
+ */
+export function resolvePrismLanguage(rawLang: string | null | undefined): string | undefined {
+  const normalized = (rawLang ?? '').trim().toLowerCase()
+  if (!normalized || PLAIN_TEXT_LANGUAGES.has(normalized)) {
+    return undefined
+  }
+  const mapped = FENCE_LANGUAGE_ALIASES[normalized] ?? normalized
+  return Prism.languages[mapped] ? mapped : undefined
+}
+
+/**
+ * 将一段 Markdown 代码块高亮为 HTML 字符串；语言未识别时返回 `null`。
+ */
+export function highlightCodeBlock(raw: string, rawLang: string | null | undefined): string | null {
+  const lang = resolvePrismLanguage(rawLang)
+  if (!lang) {
+    return null
+  }
+  const grammar = Prism.languages[lang]
+  if (!grammar) {
+    return null
+  }
+  return Prism.highlight(raw, grammar, lang)
+}
 
 /**
  * 把整段代码高亮成**按行**的 HTML 数组。

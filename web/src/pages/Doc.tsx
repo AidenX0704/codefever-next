@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 
 import { fetchDocContent, fetchDocTree, type DocMenuItem } from '@/api/doc'
 import { headerLogo } from '@/assets/images'
 import { Loading } from '@/components/unit/Loading'
+import type { MarkdownContext } from '@/helpers/markdown'
 import { useT } from '@/i18n'
+
+const MarkdownView = lazy(() => import('@/components/view/unit/MarkdownView'))
 
 
 /** 取菜单里的第一篇文档（进入 `/doc/cn` 时的默认落地页）。 */
@@ -30,8 +31,7 @@ function firstLeaf(menu: DocMenuItem[]): DocMenuItem | null {
  *
  * 数据来自 Go 新增的两个只读端点（`/api/doc/tree`、`/api/doc/content`），
  * 它们复用 SSR 页面的目录解析与路径穿越校验，因此内容与旧文档页完全同源。
- * Markdown 渲染用 `react-markdown` + `remark-gfm`（表格/任务列表），样式沿用
- * `markdown-body.css`（旧版内置的 github-markdown-css）。
+ * Markdown 渲染统一懒加载复用 `MarkdownView`，样式由 `styles/markdown.css` 提供。
  *
  * 与旧版的差异：旧版由服务端把 Markdown 塞进模板、浏览器用 marked 渲染；
  * 这里是"拉 JSON + 客户端渲染"，URL 仍保持 `/doc/{lang}/{path}` 可分享。
@@ -65,6 +65,10 @@ export default function Doc() {
 
   const fallback = useMemo(() => firstLeaf(menu), [menu])
   const target = selected || fallback?.path || ''
+  const docMarkdownContext = useMemo<MarkdownContext>(
+    () => ({ kind: 'doc', lang, filePath: target }),
+    [lang, target],
+  )
 
   useEffect(() => {
     if (!target) {
@@ -132,10 +136,14 @@ export default function Doc() {
           ))}
         </nav>
 
-        <article className="doc-content markdown-body">
+        <article className="doc-content">
           {loading ? <Loading /> : null}
           {error ? <div className="auth-message">{error}</div> : null}
-          {!loading && !error ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown> : null}
+          {!loading && !error ? (
+            <Suspense fallback={<Loading />}>
+              <MarkdownView raw={content} context={docMarkdownContext} />
+            </Suspense>
+          ) : null}
         </article>
       </div>
     </div>

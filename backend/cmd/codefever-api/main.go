@@ -243,11 +243,22 @@ func run(baseDir, addr string, logger *slog.Logger) error {
 
 	// 归档下载（GET /api/repository/archive）：二进制流，
 	// 注册为字面量路由绕开 JSON 信封分发器（保持会话鉴权、匿名拒绝）。
+	repoRepo := repo.NewRepositoryRepo(sqlDB)
 	handlers.NewArchiveHandler(
 		cfg,
 		sessions,
 		users,
-		repo.NewRepositoryRepo(sqlDB),
+		repoRepo,
+		gitSvc,
+		guard,
+	).Register(srv)
+
+	// 原始文件直出（GET /api/repository/raw）：供 README / Markdown 渲染相对路径图片与媒体资源。
+	handlers.NewRawHandler(
+		cfg,
+		sessions,
+		users,
+		repoRepo,
 		gitSvc,
 		guard,
 	).Register(srv)

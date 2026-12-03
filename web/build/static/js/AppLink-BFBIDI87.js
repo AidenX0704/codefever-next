@@ -1,0 +1,1 @@
+import{n as e,t}from"./vendor-Cwr4aY6H.js";import{i as n}from"./i18n-CeoC6PNY.js";var r=t();function i({to:t,external:i=!1,className:a,children:o,...s}){return i?(0,r.jsx)(`a`,{href:t,rel:`noreferrer noopener`,target:`_blank`,className:n(`cf-link`,a),...s,children:o}):(0,r.jsx)(e,{to:t,className:n(`cf-link`,a),...s,children:o})}export{i as t};

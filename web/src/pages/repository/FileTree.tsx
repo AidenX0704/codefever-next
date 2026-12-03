@@ -650,6 +650,7 @@ export default function FileTree() {
           path={path}
           base={base}
           rev={effectiveRev}
+          repositoryId={summary?.id}
           blame={blame}
           blameMode={blameMode}
           onToggleBlame={toggleBlame}
@@ -662,6 +663,7 @@ export default function FileTree() {
           path={path ? `${path}/${readmeName}` : readmeName}
           base={base}
           rev={effectiveRev}
+          repositoryId={summary?.id}
           readmeMode
         />
       ) : null}

@@ -12,8 +12,6 @@
  *
  * 白名单（文件级）：
  *   - theme/theme.css            令牌定义本身
- *   - styles/markdown-body.css   第三方 vendored 副本（GitHub README 样式）
- *   - styles/markdown-body.dark.css  上面那份的深色覆盖层（需写具体值）
  *
  * 为什么要有第 4 条：2026-10 的令牌改名把「浅琥珀」错映射成「实心琥珀」，
  * 让 .cf-tag--warning 变成 1.41:1 —— 深琥珀字压琥珀底，肉眼几乎读不出来，
@@ -29,8 +27,6 @@ const SRC = path.resolve(HERE, '..', 'src');
 
 const ALLOW_COLOR_LITERALS = new Set([
   'theme/theme.css',
-  'styles/markdown-body.css',
-  'styles/markdown-body.dark.css',
 ]);
 const ALLOW_PRIMITIVE_REFS = new Set(['theme/theme.css']);
 
@@ -157,7 +153,7 @@ for (const file of files) {
 /* ---------------- 检查 4：文字 / 背景对比度 ---------------- */
 for (const file of files) {
   const r = rel(file);
-  if (!r.endsWith('.css') || r.startsWith('styles/markdown-body')) continue;
+  if (!r.endsWith('.css')) continue;
   const raw = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const code = raw.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
   const ruleRe = /([^{}]+)\{([^{}]*)\}/g;

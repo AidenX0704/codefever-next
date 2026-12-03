@@ -9,6 +9,7 @@ import { FormattedTime } from '@/components/unit/FormattedTime'
 import { Icon } from '@/components/unit/Icon'
 import { psFile, readmeIcon } from '@/config/icons'
 import { formatBytes } from '@/helpers/format'
+import { isMarkdownFilePath, type MarkdownContext } from '@/helpers/markdown'
 import { useT } from '@/i18n'
 
 
@@ -26,7 +27,7 @@ function displayModeOf(file: FileObject, path: string): DisplayMode {
   }
   const mime = file.mime ?? ''
   if (mime.startsWith('text/') || mime === 'application/xml' || mime === 'text/xml') {
-    return /\.md$/i.test(path) ? 'markdown' : 'text'
+    return isMarkdownFilePath(path) ? 'markdown' : 'text'
   }
   if (mime.startsWith('image/')) {
     return 'image'
@@ -55,6 +56,8 @@ export interface ObjectViewerProps {
   base: string
   /** 当前 ref（历史 / blame 跳转用）。 */
   rev: string
+  /** 仓库主键（可选；用于 Markdown 相对图片走 `/api/repository/raw`）。 */
+  repositoryId?: string
   /** blame 归属区间（可选）。 */
   blame?: BlameBlock[]
   /** 是否处于 blame 模式。 */
@@ -73,6 +76,7 @@ export function ObjectViewer({
   path,
   base,
   rev,
+  repositoryId,
   blame,
   blameMode = false,
   onToggleBlame,
@@ -105,6 +109,19 @@ export function ObjectViewer({
     }
     return raw.split('\n').length
   }, [isText, raw])
+
+  const markdownContext = useMemo<MarkdownContext | undefined>(() => {
+    if (mode !== 'markdown') {
+      return undefined
+    }
+    return {
+      kind: 'repo',
+      repositoryId: repositoryId ?? '',
+      base,
+      rev,
+      filePath: path,
+    }
+  }, [base, mode, path, repositoryId, rev])
 
   const handleSelectLine = (lineNo: number) => {
     setSelectedLine(lineNo)
@@ -224,7 +241,7 @@ export function ObjectViewer({
             </div>
             <div hidden={showSource} className="file-view__markdown">
               <Suspense fallback={<div className="file-view__placeholder">{t('label.loading')}</div>}>
-                <MarkdownView raw={raw} />
+                <MarkdownView raw={raw} context={markdownContext} />
               </Suspense>
             </div>
           </>

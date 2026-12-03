@@ -98,14 +98,6 @@ h6 {
   color: var(--text-secondary);
 }
 
-/* markdown 正文容器（原 markdown-body.css 的挂载点） */
-.markdown-body {
-  font-size: var(--fs-body);
-  color: var(--text-primary);
-  line-height: 1.6;
-  word-wrap: break-word;
-}
-
 /* 键盘可见焦点：输入框走 .cf-field__box 的边框高亮（不加环），
    其余交互元素统一 2px 描边环，保证 Tab 走查时焦点始终可见。 */
 /* 用真实选择器而不是 :where() —— :where() 的特异性为 0，
